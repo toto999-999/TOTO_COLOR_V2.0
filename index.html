@@ -15,12 +15,6 @@
     .header-title { font-size: 20px; font-weight: 800; color: #1e3a8a; margin-bottom: 4px; }
     .sub-desc { font-size: 13px; color: #64748b; }
 
-    .btn-ai-setup {
-      position: absolute; right: 0; top: 10px;
-      background: #ffffff; border: 1.5px solid #3b82f6; border-radius: 20px;
-      padding: 4px 10px; font-size: 11.5px; font-weight: 800; color: #2563eb; cursor: pointer;
-    }
-
     .main-tab-nav { display: flex; gap: 4px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
     .tab-btn { flex: 1; height: 38px; border-radius: 8px; border: none; font-size: 13px; font-weight: 800; color: #475569; background: transparent; cursor: pointer; transition: all 0.15s ease; padding: 0; }
     .tab-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); }
@@ -96,13 +90,8 @@
     .window-body { padding: 12px; overflow-y: auto; font-size: 13px; line-height: 1.6; color: #1e293b; background: #f8fafc; }
     .report-stat-text { white-space: pre-wrap; margin-bottom: 8px; }
 
-    .news-box { background: #ffffff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
-    .news-title-header { font-size: 13px; font-weight: 800; color: #1e40af; margin-bottom: 6px; }
-    .news-status-badge { display: block; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 6px; line-height: 1.5; margin-bottom: 6px; }
-    .badge-danger-news { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
-    .badge-ok-news { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .news-btn-row { display: flex; margin-top: 4px; }
-    .btn-news-link { width: 100%; height: 34px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; text-align: center; line-height: 32px; text-decoration: none; display: block; }
+    .news-btn-row { display: flex; margin-top: 8px; }
+    .btn-news-link { width: 100%; height: 34px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; text-align: center; line-height: 32px; text-decoration: none; display: block; }
 
     .verdict-box { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff; border-radius: 10px; padding: 12px 14px; margin-top: 10px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
     .verdict-title { font-size: 13.5px; font-weight: 800; color: #fde047; margin-bottom: 6px; }
@@ -115,22 +104,18 @@
     .btn-win-flt { height: 32px; color: #ffffff; border: none; border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .btn-win-flt-full { width: 100%; height: 33px; color: #ffffff; border: none; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .btn-close-win { width: 100%; height: 35px; background: #334155; color: #ffffff; border: none; border-radius: 6px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-
-    .ai-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; justify-content: center; align-items: center; padding: 20px; }
-    .ai-modal-card { background: #ffffff; border-radius: 14px; padding: 20px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
 
   <div class="container">
     <div class="header-box">
-      <button class="btn-ai-setup" onclick="openAiKeyModal()">⚙️ AI 두뇌 키 등록</button>
       <div class="header-badge">TOTO_COLOR_V2.0</div>
       <div class="header-title">⚡ AI 승부예측 시스템 V2.0</div>
-      <div class="sub-desc">빅데이터 통계 + 승무패 분석 + AI 종합 판정</div>
+      <div class="sub-desc">빅데이터 통계 + 스코어·체급·팀폼 종합 판정</div>
     </div>
 
-    <!-- 상단 3개 메인 탭 (가이드 탭 삭제됨) -->
+    <!-- 상단 3개 메인 탭 -->
     <div class="main-tab-nav">
       <button class="tab-btn active" id="tabBtnMatches" onclick="switchMainTab('matches')">🔥 경기</button>
       <button class="tab-btn" id="tabBtnFilter" onclick="switchMainTab('filter')">🔍 필터</button>
@@ -303,21 +288,6 @@
   </div>
 
   <div id="popupContainer"></div>
-
-  <!-- AI 키 모달 -->
-  <div class="ai-modal-overlay" id="aiKeyModal">
-    <div class="ai-modal-card">
-      <div style="font-size:16px; font-weight:800; color:#1e3a8a; margin-bottom:8px;">🤖 구글 Gemini AI 키 등록</div>
-      <div style="font-size:12.5px; color:#64748b; line-height:1.5; margin-bottom:12px;">
-        등록 시 구글 AI 두뇌가 실시간으로 <b>결장 선수의 주전/후보 여부</b>를 직접 판별해 최종 판정에 반영합니다.
-      </div>
-      <input type="password" id="geminiKeyInput" placeholder="AIzaSy... 키를 붙여넣으세요" style="width:100%; height:42px; border:1.5px solid #cbd5e1; border-radius:8px; padding:0 10px; font-size:13px; margin-bottom:12px;">
-      <div style="display:flex; gap:8px;">
-        <button onclick="saveGeminiKey()" style="flex:1; height:40px; background:#2563eb; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">저장하기</button>
-        <button onclick="closeAiKeyModal()" style="flex:1; height:40px; background:#94a3b8; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">닫기</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     let todayList = [];
@@ -497,18 +467,6 @@
       n = n.replace(/^[A-Za-z]\s*(?=[가-힣])/, "");
       n = n.replace(/\s*[A-Za-z]$/, "");
       return n.trim() || name.trim();
-    }
-
-    function openAiKeyModal() {
-      document.getElementById('geminiKeyInput').value = localStorage.getItem('toto_gemini_key') || '';
-      document.getElementById('aiKeyModal').style.display = 'flex';
-    }
-    function closeAiKeyModal() { document.getElementById('aiKeyModal').style.display = 'none'; }
-    function saveGeminiKey() {
-      const key = document.getElementById('geminiKeyInput').value.trim();
-      if (key) { localStorage.setItem('toto_gemini_key', key); alert("✔ 키 저장 완료!"); }
-      else { localStorage.removeItem('toto_gemini_key'); alert("키 삭제됨"); }
-      closeAiKeyModal();
     }
 
     function switchMainTab(tab) {
@@ -1204,7 +1162,6 @@
         }
       }
 
-      // ★ 팝업창을 닫지 않고 그대로 유지하면서 뒤쪽 필터 탭으로 전환 + 검색 실행
       switchMainTab('filter');
       executeAdvancedFilter();
     }
@@ -1342,15 +1299,15 @@
       let shiftType = "neutral";
 
       if (hasFine && hasLgMatch) {
-        if (fineDiff >= 3.0 && lgDiff >= 2.0 || avgShift >= 4.0) {
+        if ((fineDiff >= 3.0 && lgDiff >= 2.0) || avgShift >= 4.0) {
           shiftType = "up";
           headline = `📈 [${favLabel} 상향 신호] 정밀배당(${fineFavRate.toFixed(1)}%)과 ${cur.l} 동일배당(${lgMatchFavRate.toFixed(1)}%) 모두 전체 평균(${baseFavRate.toFixed(1)}%)보다 ${favLabel} 확률이 높음!`;
-        } else if (fineDiff <= -3.0 && lgDiff <= -2.0 || avgShift <= -4.0) {
+        } else if ((fineDiff <= -3.0 && lgDiff <= -2.0) || avgShift <= -4.0) {
           shiftType = "down";
           headline = `📉 [${favLabel} 하향 / ${dogPlLabel}·무 주의] 정밀배당(${fineFavRate.toFixed(1)}%)·${cur.l}(${lgMatchFavRate.toFixed(1)}%) 모두 전체 평균(${baseFavRate.toFixed(1)}%)보다 정배 힘이 떨어짐!`;
         } else if (Math.abs(fineDiff - lgDiff) >= 6.0) {
           shiftType = "mixed";
-          headline = `⚖️ [정밀·리그 엇갈림] 정밀배당 ${favLabel}(${fineFavRate.toFixed(1)}%) vs ${cur.l} ${favLabel}(${lgMatchFavRate.toFixed(1)}%)로 방향이 갈리니 리그 성향(${cur.l})과 결장을 함께 보세요.`;
+          headline = `⚖️ [정밀·리그 엇갈림] 정밀배당 ${favLabel}(${fineFavRate.toFixed(1)}%) vs ${cur.l} ${favLabel}(${lgMatchFavRate.toFixed(1)}%)로 방향이 갈리니 리그 성향(${cur.l})을 참고하세요.`;
         } else {
           headline = `📊 [전체 통계와 일치] 정밀배당(${fineFavRate.toFixed(1)}%)과 ${cur.l}(${lgMatchFavRate.toFixed(1)}%) 모두 기존 확률(${baseFavRate.toFixed(1)}%)과 흐름이 같습니다.`;
         }
@@ -1379,7 +1336,181 @@
         headline = `📌 [${cur.l} 전체 성향 참고] 리그 전체 평균 ${favLabel} ${lgFavOverall.toFixed(1)}% / 무 ${lgAllDrawRate.toFixed(1)}% (평균 ${lgAllAvgTotal}골)`;
       }
 
-      return { headline, shiftType, shiftVal: avgShift };
+      return { headline, shiftType, shiftVal: avgShift, fineDiff, lgDiff, hasFine, hasLgMatch, hasLgAll, lgAllDrawRate };
+    }
+
+    // ★ [4-3] 팀별 최근 폼 · 홈/원정 성적 · 맞대결(상대전적) 추출기
+    function collectTeamFormAndH2H(cur, cutoffRow) {
+      const curHKey = normTeamKey(cur.hT);
+      const curAKey = normTeamKey(cur.aT);
+      if (!curHKey || !curAKey) return null;
+
+      const hAll = [], hHome = [], hFav = [];
+      const aAll = [], aAway = [], aDogOrFav = [];
+      const h2hList = [];
+      const todayIsHomeFav = (cur.h <= cur.a);
+
+      for (let i = 0; i < pastDB.length; i++) {
+        const item = getPastItem(pastDB[i], i);
+        if (!item.k || !item.s) continue;
+        if (item.row >= cutoffRow) continue;
+
+        const ih = normTeamKey(item.hT);
+        const ia = normTeamKey(item.aT);
+        let hg = -1, ag = -1;
+        if (item.score) {
+          const m = item.score.match(/^(\d+):(\d+)$/);
+          if (m) { hg = parseInt(m[1], 10); ag = parseInt(m[2], 10); }
+        }
+
+        const itemHomeFav = (item.h <= item.a);
+
+        if (ih === curHKey || ia === curHKey) {
+          const wasHome = (ih === curHKey);
+          const res = wasHome
+            ? (item.k === "승" ? "승" : item.k === "무" ? "무" : "패")
+            : (item.k === "패" ? "승" : item.k === "무" ? "무" : "패");
+          const gf = hg >= 0 ? (wasHome ? hg : ag) : -1;
+          const ga = hg >= 0 ? (wasHome ? ag : hg) : -1;
+          const rec = { res, gf, ga, wasHome };
+          hAll.push(rec);
+          if (wasHome) hHome.push(rec);
+
+          const wasFav = (wasHome && itemHomeFav) || (!wasHome && !itemHomeFav);
+          if ((todayIsHomeFav && wasFav) || (!todayIsHomeFav && !wasFav)) {
+            hFav.push(rec);
+          }
+        }
+
+        if (ih === curAKey || ia === curAKey) {
+          const wasHome = (ih === curAKey);
+          const res = wasHome
+            ? (item.k === "승" ? "승" : item.k === "무" ? "무" : "패")
+            : (item.k === "패" ? "승" : item.k === "무" ? "무" : "패");
+          const gf = hg >= 0 ? (wasHome ? hg : ag) : -1;
+          const ga = hg >= 0 ? (wasHome ? ag : hg) : -1;
+          const rec = { res, gf, ga, wasHome };
+          aAll.push(rec);
+          if (!wasHome) aAway.push(rec);
+
+          const wasFav = (wasHome && itemHomeFav) || (!wasHome && !itemHomeFav);
+          if ((!todayIsHomeFav && wasFav) || (todayIsHomeFav && !wasFav)) {
+            aDogOrFav.push(rec);
+          }
+        }
+
+        if ((ih === curHKey && ia === curAKey) || (ih === curAKey && ia === curHKey)) {
+          const curHWasHome = (ih === curHKey);
+          const hTeamRes = curHWasHome
+            ? (item.k === "승" ? "승" : item.k === "무" ? "무" : "패")
+            : (item.k === "패" ? "승" : item.k === "무" ? "무" : "패");
+          let scLabel = "";
+          if (hg >= 0) {
+            scLabel = curHWasHome ? `${hg}:${ag}` : `${ag}:${hg}(원)`;
+          } else {
+            scLabel = hTeamRes;
+          }
+          h2hList.push({ res: hTeamRes, scLabel });
+        }
+      }
+
+      function summarizeList(arr, countLimit) {
+        const sub = arr.slice(-countLimit);
+        const n = sub.length;
+        if (n === 0) return { n: 0, text: "기록 없음", pts: 0, avgGF: 0, avgGA: 0, winRate: 0, unbeatenRate: 0, seq: "" };
+        let w = 0, d = 0, l = 0, scCnt = 0, sGF = 0, sGA = 0;
+        const seqArr = [];
+        sub.forEach(x => {
+          if (x.res === "승") w++;
+          else if (x.res === "무") d++;
+          else l++;
+          seqArr.push(x.res);
+          if (x.gf >= 0) { scCnt++; sGF += x.gf; sGA += x.ga; }
+        });
+        const pts = w * 3 + d;
+        const avgGF = scCnt > 0 ? (sGF / scCnt) : 0;
+        const avgGA = scCnt > 0 ? (sGA / scCnt) : 0;
+        const scorePart = scCnt > 0 ? ` / 평득 ${avgGF.toFixed(1)}:평실 ${avgGA.toFixed(1)}` : "";
+        return {
+          n, w, d, l, pts,
+          winRate: (w / n) * 100,
+          unbeatenRate: ((w + d) / n) * 100,
+          avgGF, avgGA,
+          seq: seqArr.join("-"),
+          text: `${w}승 ${d}무 ${l}패 (승점 ${pts}${scorePart})`
+        };
+      }
+
+      const hRecent5 = summarizeList(hAll, 5);
+      const hHome5 = summarizeList(hHome, 5);
+      const hRole10 = summarizeList(hFav, 10);
+
+      const aRecent5 = summarizeList(aAll, 5);
+      const aAway5 = summarizeList(aAway, 5);
+      const aRole10 = summarizeList(aDogOrFav, 10);
+
+      const h2hTotal = h2hList.length;
+      let h2hW = 0, h2hD = 0, h2hL = 0;
+      h2hList.forEach(x => {
+        if (x.res === "승") h2hW++;
+        else if (x.res === "무") h2hD++;
+        else h2hL++;
+      });
+      const h2hRecentScores = h2hList.slice(-5).reverse().map(x => x.scLabel).join(", ");
+
+      let edgeScore = 0;
+      const reasons = [];
+      if (hRecent5.n >= 3 && aRecent5.n >= 3) {
+        const hNormPts = (hRecent5.pts / hRecent5.n);
+        const aNormPts = (aRecent5.pts / aRecent5.n);
+        if (hNormPts - aNormPts >= 0.6) { edgeScore += 2; reasons.push("홈 최근폼 우위"); }
+        else if (aNormPts - hNormPts >= 0.6) { edgeScore -= 2; reasons.push("원정 최근폼 우위"); }
+      }
+      if (hHome5.n >= 3 && aAway5.n >= 3) {
+        const hhPts = (hHome5.pts / hHome5.n);
+        const aaPts = (aAway5.pts / aAway5.n);
+        if (hhPts - aaPts >= 0.6) { edgeScore += 1.5; reasons.push("안방 강세"); }
+        else if (aaPts - hhPts >= 0.6) { edgeScore -= 1.5; reasons.push("원정 경기력 우세"); }
+      }
+      if (h2hTotal >= 3) {
+        const h2hDiff = (h2hW - h2hL) / h2hTotal;
+        if (h2hDiff >= 0.30) { edgeScore += 1; reasons.push(`상대전적 홈 우위(${h2hW}승${h2hD}무${h2hL}패)`); }
+        else if (h2hDiff <= -0.30) { edgeScore -= 1; reasons.push(`상대전적 원정 우위(${h2hL}승${h2hD}무${h2hW}패)`); }
+      }
+      const favRoleStats = todayIsHomeFav ? hRole10 : aRole10;
+      let favRoleLow = false;
+      if (favRoleStats.n >= 5) {
+        if (favRoleStats.winRate < 42.0) {
+          favRoleLow = true;
+          edgeScore += (todayIsHomeFav ? -1.5 : 1.5);
+          reasons.push(`정배(${todayIsHomeFav ? cur.hT : cur.aT}) 정배시 승률 저조(${favRoleStats.winRate.toFixed(0)}%)`);
+        } else if (favRoleStats.winRate >= 65.0) {
+          edgeScore += (todayIsHomeFav ? 1.0 : -1.0);
+          reasons.push(`정배(${todayIsHomeFav ? cur.hT : cur.aT}) 정배시 승률 탄탄(${favRoleStats.winRate.toFixed(0)}%)`);
+        }
+      }
+
+      let verdictHeadline = "";
+      let edgeSide = "even";
+      if (hRecent5.n === 0 && aRecent5.n === 0) {
+        verdictHeadline = "과거 DB 내 양 팀 경기 이력 부족 (신규 팀명 또는 표기 상이)";
+        edgeSide = "none";
+      } else if (edgeScore >= 2.0) {
+        edgeSide = "home";
+        verdictHeadline = `🔥 [홈 폼·전적 우세] ${cur.hT} (${reasons.join(", ") || "전력 흐름 우위"})`;
+      } else if (edgeScore <= -2.0) {
+        edgeSide = "away";
+        verdictHeadline = `⚡ [원정 폼·전적 우세] ${cur.aT} (${reasons.join(", ") || "원정 흐름 우위"})`;
+      } else {
+        verdictHeadline = `⚖️ [폼·전적 백중세] 양 팀 최근 폼·상성 차이 크지 않음${reasons.length ? ` (${reasons.join(", ")})` : ""}`;
+      }
+
+      return {
+        hRecent5, hHome5, hRole10,
+        aRecent5, aAway5, aRole10,
+        h2hTotal, h2hW, h2hD, h2hL, h2hRecentScores,
+        todayIsHomeFav, edgeSide, edgeScore, favRoleLow, verdictHeadline
+      };
     }
 
     function analyzeMatch(idx, isTotoMode = false, source = 'today') {
@@ -1418,15 +1549,17 @@
       else if (cur.z === "패") { pickZ_Name = "핸디패"; pickZ_Odd = cur.ha; }
 
       let matchCount = 0, cntW_Hit = 0, cntX_Hit = 0, cntY_Hit = 0, cntZ_Hit = 0;
-      let cntGenTotal = 0, cntHndTotal = 0, cntDraw = 0, cntHdDraw = 0, cntHomeWin = 0, cntAwayWin = 0;
+      let cntGenTotal = 0, cntHndTotal = 0, cntDraw = 0, cntHdWin = 0, cntHdDraw = 0, cntHdLoss = 0, cntHomeWin = 0, cntAwayWin = 0;
 
-      // ★ 스코어 빅데이터 집계 변수
+      let recentMatchCount = 0, recentHomeWin = 0, recentDraw = 0, recentAwayWin = 0;
+      let weightedTotal = 0, weightedHome = 0, weightedDraw = 0, weightedAway = 0;
+
       let scoreMatchCount = 0, sumHomeGoals = 0, sumAwayGoals = 0;
       let cntOneGoalMargin = 0, cntOver25 = 0, cntFavTwoPlus = 0;
+      let cntScenH2 = 0, cntScenH1 = 0, cntScenD = 0, cntScenA1 = 0, cntScenA2 = 0;
       const scoreFreq = {};
       const isHomeFav = (cur.h <= cur.a);
 
-      // ★ [4-2] 정밀 배당 + 동일 리그 집계 변수
       const curLgNorm = normLeagueKey(cur.l);
       let fineCount = 0, fineHomeWin = 0, fineDraw = 0, fineAwayWin = 0, fineHdWin = 0, fineHdDraw = 0, fineHdLoss = 0;
       let fineScoreCount = 0, fineSumHG = 0, fineSumAG = 0;
@@ -1443,7 +1576,12 @@
         return i.isToto === true || i.isToto === "1" || i.isToto === 1;
       }) : pastDB;
 
-      for (let i = 0; i < dbToAnalyze.length; i++) {
+      const totalDbLen = dbToAnalyze.length;
+      const recentWindowSize = totalDbLen >= 10000 ? 5000 : Math.max(30, Math.floor(totalDbLen * 0.35));
+      const recentStartIdx = Math.max(0, totalDbLen - recentWindowSize);
+      const midStartIdx = Math.floor(totalDbLen * 0.45);
+
+      for (let i = 0; i < totalDbLen; i++) {
         const item = getPastItem(dbToAnalyze[i], i);
         if (!item.k || !item.s) continue;
 
@@ -1479,21 +1617,43 @@
             if (item.s === pickZ_Res) cntZ_Hit++;
             if (item.s === pickY_Res || item.s === pickZ_Res) cntHndTotal++;
             if (item.k === "무") cntDraw++;
-            if (item.k === "승") cntHomeWin++;
-            if (item.k === "패") cntAwayWin++;
-            if (item.s === "무") cntHdDraw++;
+            else if (item.k === "승") cntHomeWin++;
+            else if (item.k === "패") cntAwayWin++;
+
+            if (item.s === "승") cntHdWin++;
+            else if (item.s === "무") cntHdDraw++;
+            else if (item.s === "패") cntHdLoss++;
+
+            const wgt = i >= recentStartIdx ? 2.0 : (i >= midStartIdx ? 1.3 : 1.0);
+            weightedTotal += wgt;
+            if (item.k === "승") weightedHome += wgt;
+            else if (item.k === "무") weightedDraw += wgt;
+            else if (item.k === "패") weightedAway += wgt;
+
+            if (i >= recentStartIdx) {
+              recentMatchCount++;
+              if (item.k === "승") recentHomeWin++;
+              else if (item.k === "무") recentDraw++;
+              else if (item.k === "패") recentAwayWin++;
+            }
 
             if (hg >= 0) {
               scoreMatchCount++;
               sumHomeGoals += hg;
               sumAwayGoals += ag;
-              if (Math.abs(hg - ag) === 1) cntOneGoalMargin++;
+              const diffGoals = hg - ag;
+              if (diffGoals >= 2) cntScenH2++;
+              else if (diffGoals === 1) cntScenH1++;
+              else if (diffGoals === 0) cntScenD++;
+              else if (diffGoals === -1) cntScenA1++;
+              else cntScenA2++;
+
+              if (Math.abs(diffGoals) === 1) cntOneGoalMargin++;
               if (hg + ag >= 3) cntOver25++;
-              if ((isHomeFav && (hg - ag >= 2)) || (!isHomeFav && (ag - hg >= 2))) cntFavTwoPlus++;
+              if ((isHomeFav && diffGoals >= 2) || (!isHomeFav && diffGoals <= -2)) cntFavTwoPlus++;
               scoreFreq[item.score] = (scoreFreq[item.score] || 0) + 1;
             }
 
-            // 초정밀 배당 매칭 (홈±0.15, 원정±0.20, 무±0.15, 핸디±0.20/0.15)
             const isFineMatch =
               Math.abs(item.h - cur.h) <= 0.15 &&
               Math.abs(item.a - cur.a) <= 0.20 &&
@@ -1517,7 +1677,6 @@
               }
             }
 
-            // 동일 리그 내 유사배당 매칭
             if (sameLeague) {
               lgMatchCount++;
               if (item.k === "승") lgMatchHomeWin++;
@@ -1547,10 +1706,16 @@
       const rGen = ((cntGenTotal / matchCount) * 100).toFixed(1);
       const rHnd = ((cntHndTotal / matchCount) * 100).toFixed(1);
 
-      const rateDraw = ((cntDraw / matchCount) * 100).toFixed(1);
-      const rateHdDraw = ((cntHdDraw / matchCount) * 100).toFixed(1);
+      const rateHomeWinNum = (cntHomeWin / matchCount) * 100;
+      const rateDrawNum = (cntDraw / matchCount) * 100;
+      const rateAwayWinNum = (cntAwayWin / matchCount) * 100;
+      const rateHdWinNum = (cntHdWin / matchCount) * 100;
+      const rateHdDrawNum = (cntHdDraw / matchCount) * 100;
+      const rateHdLossNum = (cntHdLoss / matchCount) * 100;
 
-      // ★ TOP 3 스코어 개별 비율(%) 및 홈승/무/원정승 비중 계산
+      const rateDraw = rateDrawNum.toFixed(1);
+      const rateHdDraw = rateHdDrawNum.toFixed(1);
+
       const top3Entries = Object.entries(scoreFreq)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 3);
@@ -1595,6 +1760,13 @@
       const avgAGNum = scoreMatchCount > 0 ? (sumAwayGoals / scoreMatchCount) : 0;
       const rateFavTwoPlus = scoreMatchCount > 0 ? ((cntFavTwoPlus / scoreMatchCount) * 100).toFixed(1) : "0.0";
 
+      const scenH2 = scoreMatchCount > 0 ? ((cntScenH2 / scoreMatchCount) * 100).toFixed(1) : "0.0";
+      const scenH1 = scoreMatchCount > 0 ? ((cntScenH1 / scoreMatchCount) * 100).toFixed(1) : "0.0";
+      const scenD  = scoreMatchCount > 0 ? ((cntScenD  / scoreMatchCount) * 100).toFixed(1) : "0.0";
+      const scenA1 = scoreMatchCount > 0 ? ((cntScenA1 / scoreMatchCount) * 100).toFixed(1) : "0.0";
+      const scenA2 = scoreMatchCount > 0 ? ((cntScenA2 / scoreMatchCount) * 100).toFixed(1) : "0.0";
+      const scenStr = `홈2+ ${scenH2}% | 홈1골 ${scenH1}% | 무 ${scenD}% | 원정1골 ${scenA1}% | 원정2+ ${scenA2}%`;
+
       const scoreStats = {
         count: scoreMatchCount,
         avgHG: scoreMatchCount > 0 ? avgHGNum.toFixed(2) : "0.00",
@@ -1605,6 +1777,10 @@
         rateFavTwoPlus: rateFavTwoPlus,
         topScoresStr: sortedScores.length > 0 ? sortedScores.join(", ") : "집계 없음",
         top3WdlStr: top3WdlStr,
+        scenStr: scenStr,
+        top1IsDraw: top1IsDraw,
+        favGoalAdv: isHomeFav ? (avgHGNum - avgAGNum) : (avgAGNum - avgHGNum),
+        scen: { h2: scenH2, h1: scenH1, d: scenD, a1: scenA1, a2: scenA2 },
         verdict: null
       };
 
@@ -1620,7 +1796,7 @@
 
       const favTeam = isHomeFav ? cur.hT : cur.aT;
       const favOdd = isHomeFav ? cur.h : cur.a;
-      const favWinRateNum = isHomeFav ? ((cntHomeWin / matchCount) * 100) : ((cntAwayWin / matchCount) * 100);
+      const favWinRateNum = isHomeFav ? rateHomeWinNum : rateAwayWinNum;
       const favActualRate = favWinRateNum.toFixed(1);
       const impliedProb = ((1 / favOdd) * 100).toFixed(1);
       const diffNum = parseFloat(impliedProb) - parseFloat(favActualRate);
@@ -1628,29 +1804,82 @@
       const exactDiffRaw = ((1 / favOdd) * 100) - favWinRateNum;
       const oppHnd = isHomeFav ? `원정 플핸 (${cur.ha}배)` : `홈 플핸 (${cur.hp}배)`;
 
+      const has3Way = (cur.h > 0 && cur.d > 0 && cur.a > 0);
+      const marginSum = has3Way ? ((1 / cur.h) + (1 / cur.d) + (1 / cur.a)) : 1;
+      const payoutPct = has3Way ? (100 / marginSum).toFixed(1) : "100.0";
+      const fairProbNum = has3Way ? (((1 / favOdd) / marginSum) * 100) : parseFloat(impliedProb);
+      const fairDiffNum = fairProbNum - favWinRateNum;
+
+      const weightedFavRateNum = weightedTotal > 0 ? ((isHomeFav ? weightedHome : weightedAway) / weightedTotal) * 100 : favWinRateNum;
+      const recentFavRateNum = recentMatchCount > 0 ? ((isHomeFav ? recentHomeWin : recentAwayWin) / recentMatchCount) * 100 : favWinRateNum;
+      const recentDelta = recentFavRateNum - favWinRateNum;
+      const recentTrendObj = {
+        recentCount: recentMatchCount,
+        recentFavRate: recentFavRateNum.toFixed(1),
+        weightedFavRate: weightedFavRateNum.toFixed(1),
+        delta: recentDelta
+      };
+
+      let trendLine = "";
+      if (recentMatchCount >= 5) {
+        if (recentDelta <= -4.0) {
+          trendLine = `  - 최근 추세(${recentMatchCount}건) : ${recentFavRateNum.toFixed(1)}% | 시간가중 : ${weightedFavRateNum.toFixed(1)}% (📉 최근 하락 주의!)`;
+        } else if (recentDelta >= 4.0) {
+          trendLine = `  - 최근 추세(${recentMatchCount}건) : ${recentFavRateNum.toFixed(1)}% | 시간가중 : ${weightedFavRateNum.toFixed(1)}% (📈 최근 상승!)`;
+        } else {
+          trendLine = `  - 최근 추세(${recentMatchCount}건) : ${recentFavRateNum.toFixed(1)}% | 시간가중 : ${weightedFavRateNum.toFixed(1)}% (안정)`;
+        }
+      } else {
+        trendLine = `  - 시간가중 AI 승률 : ${weightedFavRateNum.toFixed(1)}% (최근 구간 표본 ${recentMatchCount}건)`;
+      }
+
+      const fairProbLine = has3Way
+        ? `  - 배당상 요구 : ${impliedProb}% (${favOdd}배) | 마진제거 공정 : ${fairProbNum.toFixed(1)}% (환급 ${payoutPct}%)`
+        : `  - 배당상 요구 승률 : ${impliedProb}% (${favOdd}배)`;
+      const diffDualLine = has3Way
+        ? `  - 단순 과대평가 : ${formatSignedDiff(diffNum, 1)}% | 순수(마진제거) 과대평가 : ${formatSignedDiff(fairDiffNum, 1)}%`
+        : `  - 과대평가 수치 : ${formatSignedDiff(diffNum, 1)}%`;
+
+      let fairComment = "";
+      if (has3Way) {
+        if (diffNum >= 9.2 && fairDiffNum >= 2.5) {
+          fairComment = `\n  👉 [순수 함정 확인] 배당 마진을 빼도 +${fairDiffNum.toFixed(1)}% 과대평가된 진짜 함정!`;
+        } else if (diffNum >= 9.2 && fairDiffNum <= 0.0) {
+          fairComment = `\n  👉 [마진 착시 참고] 단순 과대평가는 높으나 마진 제거 순수 과대평가(${formatSignedDiff(fairDiffNum, 1)}%)는 양호`;
+        } else if (fairDiffNum <= -4.0) {
+          fairComment = `\n  👉 [순수 가치 우수] 마진 제거 기준 실제 승률이 +${Math.abs(fairDiffNum).toFixed(1)}% 더 높음!`;
+        }
+      }
+
       let trapSection = "";
       let isTrap = false;
       if (diffNum >= 9.2) {
         isTrap = true;
         trapSection = 
-`🚨 [4. 오즈메이커 함정 배당 경고!]
-  - 배당상 요구 승률 : ${impliedProb}% (${favOdd}배)
-  - AI 빅데이터 승률 : ${favActualRate}% (과거 통계)
+`🚨 [4. 오즈메이커 함정 배당 & 최근 추세 경고!]
+${fairProbLine}
+  - 전체 빅데이터 승률 : ${favActualRate}% (과거 통계)
+${trendLine}
+${diffDualLine}
   👉 [위험 경고] 오즈메이커가 승률을 +${diff}% 과대평가함!
-  👉 ${favTeam} 정배 위험! 무승부(${cur.d}배) 또는 ${oppHnd} 추천!`;
+  👉 ${favTeam} 정배 위험! 무승부(${cur.d}배) 또는 ${oppHnd} 추천!${fairComment}`;
       } else if (diffNum <= -3.0) {
         trapSection = 
-`💎 [4. 오즈메이커 가치 배당 (Value Bet)!]
-  - 배당상 요구 승률 : ${impliedProb}% (${favOdd}배)
-  - AI 빅데이터 승률 : ${favActualRate}% (과거 통계)
+`💎 [4. 오즈메이커 가치 배당 (Value Bet) & 최근 추세!]
+${fairProbLine}
+  - 전체 빅데이터 승률 : ${favActualRate}% (과거 통계)
+${trendLine}
+${diffDualLine}
   👉 [꿀배당 포착] 실제 승률이 요구치보다 +${Math.abs(diffNum).toFixed(1)}% 더 높음!
-  👉 배당 대비 가치 우수! ${favTeam} 승리 적극 추천!`;
+  👉 배당 대비 가치 우수! ${favTeam} 승리 적극 추천!${fairComment}`;
       } else {
         trapSection = 
-`⚖️ [4. 오즈메이커 배당 가치 평가]
-  - 배당상 요구 승률 : ${impliedProb}% (${favOdd}배)
-  - AI 빅데이터 승률 : ${favActualRate}% (과거 통계)
-  👉 배당과 실제 승률이 균형을 이루는 적정 배당 경기 (${formatSignedDiff(diffNum, 1)}%)`;
+`⚖️ [4. 오즈메이커 배당 가치 & 최근 추세 평가]
+${fairProbLine}
+  - 전체 빅데이터 승률 : ${favActualRate}% (과거 통계)
+${trendLine}
+${diffDualLine}
+  👉 배당과 실제 승률이 균형을 이루는 적정 배당 경기 (${formatSignedDiff(diffNum, 1)}%)${fairComment}`;
       }
 
       let scoreSection = "";
@@ -1672,17 +1901,17 @@
 
         scoreSection =
 `\n------------------------------------------
-⚽ [4-1. 스코어 & 득실점 빅데이터 (매칭 ${scoreMatchCount}건)]
+⚽ [4-1. 스코어 & 5가지 승부 시나리오 (매칭 ${scoreMatchCount}건)]
   - 평균 스코어 : 홈 ${scoreStats.avgHG}골 vs 원정 ${scoreStats.avgAG}골 (합계 ${scoreStats.avgTotal}골)
-  - 1점차 접전 비율 : ${scoreStats.rateOneGoal}% (${cntOneGoalMargin}회)
-  - 2.5 기준 다득점(오버) : ${scoreStats.rateOver25}% (${cntOver25}회)
+  - 5가지 시나리오(100%) :
+    ${scoreStats.scenStr}
+  - 1점차 접전 비율 : ${scoreStats.rateOneGoal}% (${cntOneGoalMargin}회) | 2.5 오버 : ${scoreStats.rateOver25}% (${cntOver25}회)
   - 최다 출현 스코어 : ${scoreStats.topScoresStr}
   - TOP3 스코어 승무패 비중 : ${scoreStats.top3WdlStr}
   ★ 스코어·체급 AI 판단 ▶ ${sv.headline}
   👉 ${sv.detail}`;
       }
 
-      // ★ [4-2] 정밀 배당 & 동일 리그 보정 섹션 생성
       const fineHomeRate = fineCount > 0 ? (fineHomeWin / fineCount) * 100 : 0;
       const fineDrawRate = fineCount > 0 ? (fineDraw / fineCount) * 100 : 0;
       const fineAwayRate = fineCount > 0 ? (fineAwayWin / fineCount) * 100 : 0;
@@ -1765,6 +1994,39 @@
 🎯 [4-2. 정밀 배당 & 동일 리그 보정 분석]
 ${precisionLines.join("\n")}`;
 
+      const useCutoff = (source === 'filter' || source === 'totoPast') && cur.row > 0;
+      const cutoffRow = useCutoff ? cur.row : Infinity;
+      const teamForm = collectTeamFormAndH2H(cur, cutoffRow);
+
+      let teamFormSection = "";
+      if (teamForm) {
+        const hRoleTitle = teamForm.todayIsHomeFav ? "정배 시 승률" : "역배 시 무패";
+        const hRoleText = teamForm.hRole10.n > 0
+          ? `최근 ${teamForm.hRole10.n}전 ${teamForm.todayIsHomeFav ? `${teamForm.hRole10.w}승 (${teamForm.hRole10.winRate.toFixed(1)}%)` : `${teamForm.hRole10.w + teamForm.hRole10.d}무패 (${teamForm.hRole10.unbeatenRate.toFixed(1)}%)`}`
+          : "기록 없음";
+        const aRoleTitle = teamForm.todayIsHomeFav ? "역배 시 무패" : "정배 시 승률";
+        const aRoleText = teamForm.aRole10.n > 0
+          ? `최근 ${teamForm.aRole10.n}전 ${!teamForm.todayIsHomeFav ? `${teamForm.aRole10.w}승 (${teamForm.aRole10.winRate.toFixed(1)}%)` : `${teamForm.aRole10.w + teamForm.aRole10.d}무패 (${teamForm.aRole10.unbeatenRate.toFixed(1)}%)`}`
+          : "기록 없음";
+        const h2hText = teamForm.h2hTotal > 0
+          ? `${teamForm.h2hTotal}전 [${cur.hT} 기준 ${teamForm.h2hW}승 ${teamForm.h2hD}무 ${teamForm.h2hL}패] (최근: ${teamForm.h2hRecentScores})`
+          : "과거 맞대결 기록 없음";
+
+        teamFormSection =
+`\n------------------------------------------
+🏟️ [4-3. 팀별 최근 폼 · 홈/원정 · 상대전적]
+  ■ 홈 [${cur.hT}]
+    - 전체 최근 ${teamForm.hRecent5.n}전 : ${teamForm.hRecent5.text}${teamForm.hRecent5.seq ? ` [${teamForm.hRecent5.seq}]` : ''}
+    - 홈 최근 ${teamForm.hHome5.n}전 : ${teamForm.hHome5.text}
+    - ${hRoleTitle} : ${hRoleText}
+  ■ 원정 [${cur.aT}]
+    - 전체 최근 ${teamForm.aRecent5.n}전 : ${teamForm.aRecent5.text}${teamForm.aRecent5.seq ? ` [${teamForm.aRecent5.seq}]` : ''}
+    - 원정 최근 ${teamForm.aAway5.n}전 : ${teamForm.aAway5.text}
+    - ${aRoleTitle} : ${aRoleText}
+  ■ 맞대결 : ${h2hText}
+  ★ 폼·전적 AI 판단 ▶ ${teamForm.verdictHeadline}`;
+      }
+
       const dbNameString = isTotoMode ? "⚽ 승무패 전용 과거 DB" : "■ 과거 22,000건 일반 DB";
       const titleSuffix = isTotoMode ? "[⚽ 승무패 모드]" : "[V2.0]";
       const scoreInfo = cur.score ? ` [스코어 ${cur.score}]` : "";
@@ -1800,12 +2062,17 @@ ${dbNameString} 중 [동일 조건 매칭] : ${matchCount}건 분석됨
   - 1점차 핸디무 [핸무 (${cur.hd}배)] : ${rateHdDraw}% (${cntHdDraw}회)
   ★ 고배당 노림수 ▶ ${highYieldRec}
 ------------------------------------------
-${trapSection}${scoreSection}${precisionSection}`;
+${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
 
       createDraggableWindow(cur, reportText, {
-        rW, rX, rY, rZ, rHnd, rateDraw, rateHdDraw, isTrap, diff, exactDiffRaw, favTeam,
+        rW, rX, rY, rZ, rHnd, rateDraw, rateHdDraw,
+        rateHomeWinNum, rateDrawNum, rateAwayWinNum,
+        rateHdWinNum, rateHdDrawNum, rateHdLossNum,
+        pickW_Res, pickX_Res, pickY_Res, pickZ_Res,
+        isTrap, diff, diffNum, exactDiffRaw, favTeam,
         pickW_Name, pickW_Odd, pickY_Name, pickY_Odd, highYieldRec, genRec, hndRec,
-        isHomeFav, oppHnd, scoreStats, precisionStats, isTotoMode
+        isHomeFav, oppHnd, scoreStats, precisionStats, isTotoMode,
+        fairDiffNum, recentTrendObj, teamForm
       }, titleSuffix);
     }
 
@@ -1845,21 +2112,16 @@ ${trapSection}${scoreSection}${precisionSection}`;
         </div>
         <div class="window-body">
           <div class="report-stat-text">${statText}</div>
-          
-          <div class="news-box">
-            <div class="news-title-header">📰 [5. 글로벌 외신 실시간 결장 & 라인업 AI 분석]</div>
-            <div id="newsBadge_${winId}" class="news-loading">⏳ 전 세계 외신 및 결장 이슈 스캔 중...</div>
-            <div id="newsList_${winId}"></div>
-            <div class="news-btn-row">
-              <a href="${googleGlobalUrl}" target="_blank" class="btn-news-link">🌐 구글 현지 결장/라인업 전체 검색결과</a>
-            </div>
-          </div>
 
           <div class="verdict-box" id="verdictBox_${winId}">
-            <div class="verdict-title">🏆 [6. 구글 Gemini AI 실시간 선수 판독 & 최종 승부 브리핑]</div>
-            <div class="verdict-pick" id="verdictPick_${winId}">⏳ AI 두뇌가 결장 선수의 주전/후보 여부를 판독 중...</div>
+            <div class="verdict-title">🏆 [5. AI 전 지표 종합 최종 승부 브리핑]</div>
+            <div class="verdict-pick" id="verdictPick_${winId}"></div>
             <div class="verdict-sub" id="verdictSub_${winId}"></div>
             <div class="verdict-summary" id="verdictSummary_${winId}"></div>
+          </div>
+
+          <div class="news-btn-row">
+            <a href="${googleGlobalUrl}" target="_blank" class="btn-news-link">🌐 구글 현지 결장/라인업 직접 검색하기</a>
           </div>
         </div>
         <div class="window-footer">
@@ -1882,256 +2144,193 @@ ${trapSection}${scoreSection}${precisionSection}`;
       container.appendChild(winEl);
       makeDraggable(winEl, document.getElementById(`header_${winId}`));
 
-      fetchGlobalNewsAndAnalyzeDeep(cur, stats, winId);
+      // ★ 외부 API 대기 없이 즉시 종합 최종 주력 계산 및 표시
+      renderV2RuleVerdict(cur, stats, winId);
     }
 
-    function fetchGlobalNewsAndAnalyzeDeep(cur, stats, winId) {
-      const cleanH = cleanTeamName(cur.hT);
-      const cleanA = cleanTeamName(cur.aT);
-      const query = `${cleanH} ${cleanA} injury OR lineup OR "team news" OR 결장`;
-      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}`;
-      const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`;
+    // ★ [1]~[4-3] 전 지표 통합 점수화 엔진 (최종 주력 자체를 동적으로 결정!)
+    function computeUnifiedRuleVerdict(cur, stats) {
+      const oNum = parseFloat(cur.o) || 0;
+      const hpLabel = oNum < 0 ? "홈 마핸승" : (oNum > 0 ? "홈 플핸승" : "홈 핸디승");
+      const haLabel = oNum < 0 ? "원정 플핸" : (oNum > 0 ? "원정 마핸" : "원정 핸디패");
 
-      fetch(proxyUrl)
-        .then(res => res.json())
-        .then(data => {
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(data.contents, "text/xml");
-          const items = xmlDoc.querySelectorAll("item");
-          const badgeEl = document.getElementById(`newsBadge_${winId}`);
-          const listEl = document.getElementById(`newsList_${winId}`);
+      const opts = {
+        H:  { key: "H",  side: "home", cat: "일반", label: `홈승 (${cur.h}배)`,        base: stats.rateHomeWinNum, score: stats.rateHomeWinNum },
+        A:  { key: "A",  side: "away", cat: "일반", label: `원정승 (${cur.a}배)`,      base: stats.rateAwayWinNum, score: stats.rateAwayWinNum },
+        HP: { key: "HP", side: "home", cat: "핸디", label: `${hpLabel} (${cur.hp}배)`, base: stats.rateHdWinNum,   score: stats.rateHdWinNum },
+        HA: { key: "HA", side: "away", cat: "핸디", label: `${haLabel} (${cur.ha}배)`, base: stats.rateHdLossNum,  score: stats.rateHdLossNum }
+      };
 
-          let newsTitles = [];
-          let newsHtml = "";
+      // Layer 1: W, X, Y, Z 색칠 정렬 가산 (+3 / +2점)
+      if (stats.pickW_Res === "승") opts.H.score += 3;
+      else if (stats.pickW_Res === "패") opts.A.score += 3;
+      if (stats.pickX_Res === "승") opts.H.score += 2;
+      else if (stats.pickX_Res === "패") opts.A.score += 2;
+      if (stats.pickY_Res === "승") opts.HP.score += 3;
+      else if (stats.pickY_Res === "패") opts.HA.score += 3;
+      if (stats.pickZ_Res === "승") opts.HP.score += 2;
+      else if (stats.pickZ_Res === "패") opts.HA.score += 2;
 
-          const keyPlayerWords = ["captain", "skipper", "top scorer", "leading scorer", "talisman", "crucial", "key", "goalkeeper", "keeper", "주장", "득점 1위", "최다 득점", "에이스", "핵심", "주전 골키퍼"];
-          const freshInjuryWords = ["ruled out", "set to miss", "injury", "injuries", "sidelined", "hamstring", "illness", "flu", "suspended", "red card", "knock", "doubt", "absent", "misses", "blow", "결장", "부상", "출전 불가", "퇴장", "징계", "2군", "로테이션"];
+      const favOpt = stats.isHomeFav ? "H" : "A";
+      const favMaOpt = stats.isHomeFav ? "HP" : "HA";
+      const dogPlOpt = stats.isHomeFav ? "HA" : "HP";
+      const favSide = stats.isHomeFav ? "home" : "away";
+      const dogSide = stats.isHomeFav ? "away" : "home";
 
-          let homeKeyInjury = false;
-          let awayKeyInjury = false;
-          let anyInjuryDetected = false;
+      const notes = [];
+      let sideVotes = { home: 0, away: 0 };
 
-          if (items && items.length > 0) {
-            const maxCount = Math.min(items.length, 3);
-            for (let i = 0; i < maxCount; i++) {
-              let title = items[i].querySelector("title").textContent;
-              let link = items[i].querySelector("link").textContent;
-              newsTitles.push(title);
+      // 1) 기본 통계 우세 방향
+      const baseFav = opts[favOpt].base;
+      const baseDogPl = opts[dogPlOpt].base;
+      if (baseFav >= 52.0) sideVotes[favSide] += 1;
+      else if (baseDogPl >= 54.0) sideVotes[dogSide] += 1;
 
-              const lowerTitle = title.toLowerCase();
-              const hasKey = keyPlayerWords.some(w => lowerTitle.includes(w));
-              const hasInjury = freshInjuryWords.some(w => lowerTitle.includes(w));
-
-              if (hasInjury) {
-                anyInjuryDetected = true;
-                if (title.includes(cleanH) || lowerTitle.includes(cleanH.toLowerCase())) {
-                  if (hasKey) homeKeyInjury = true;
-                }
-                if (title.includes(cleanA) || lowerTitle.includes(cleanA.toLowerCase())) {
-                  if (hasKey) awayKeyInjury = true;
-                }
-              }
-
-              freshInjuryWords.forEach(kw => {
-                const regex = new RegExp(`(${kw})`, 'gi');
-                title = title.replace(regex, `<span class="news-highlight">$1</span>`);
-              });
-
-              const translatedUrl = `https://translate.google.com/translate?sl=auto&tl=ko&u=${encodeURIComponent(link)}`;
-              newsHtml += `<a href="${translatedUrl}" target="_blank" class="news-item">🔗 ${title} <span style="font-size:10px; color:#2563eb;">(한국어로 읽기)</span></a>`;
-            }
-
-            if (listEl) listEl.innerHTML = newsHtml;
-
-            if (badgeEl) {
-              if (homeKeyInjury) {
-                badgeEl.className = "news-status-badge badge-danger-news";
-                badgeEl.innerText = `🚨 [홈팀 악재 감지]: ${cur.hT} 에이스/주장 결장 기사 포착!`;
-              } else if (awayKeyInjury) {
-                badgeEl.className = "news-status-badge badge-danger-news";
-                badgeEl.innerText = `🚨 [원정팀 악재 감지]: ${cur.aT} 에이스/주장 결장 기사 포착!`;
-              } else if (anyInjuryDetected) {
-                badgeEl.className = "news-status-badge badge-ok-news";
-                badgeEl.innerText = `⚠️ [결장 기사 확인]: 외신 기사 확인됨 (핵심 주전 누수는 미감지)`;
-              } else {
-                badgeEl.className = "news-status-badge badge-ok-news";
-                badgeEl.innerText = "✅ [전력 양호]: 외신 보도상 치명적인 결장 악재 없음 (정상 전력)";
-              }
-            }
-
-          } else {
-            if (badgeEl) {
-              badgeEl.className = "news-status-badge badge-ok-news";
-              badgeEl.innerText = "✅ [특이 결장 없음]: 긴급 악재나 대규모 결장 미감지 (전력 정상)";
-            }
-          }
-
-          const allTextCorpus = newsTitles.join(" ");
-          callGeminiOrRuleVerdict(cur, stats, allTextCorpus, homeKeyInjury, awayKeyInjury, winId);
-        })
-        .catch(err => {
-          const badgeEl = document.getElementById(`newsBadge_${winId}`);
-          if (badgeEl) {
-            badgeEl.className = "news-status-badge badge-ok-news";
-            badgeEl.innerText = "✅ [특이 결장 없음]: 긴급 악재 미감지 (전력 정상)";
-          }
-          callGeminiOrRuleVerdict(cur, stats, "", false, false, winId);
-        });
-    }
-
-    function callGeminiOrRuleVerdict(cur, stats, newsCorpus, homeKeyInjury, awayKeyInjury, winId) {
-      const apiKey = localStorage.getItem('toto_gemini_key');
-      const pickEl = document.getElementById(`verdictPick_${winId}`);
-      const subEl = document.getElementById(`verdictSub_${winId}`);
-      const summaryEl = document.getElementById(`verdictSummary_${winId}`);
-
-      if (!pickEl) return;
-
-      if (!apiKey) {
-        renderV2RuleVerdict(cur, stats, homeKeyInjury, awayKeyInjury, winId);
-        summaryEl.innerHTML += `<div style="margin-top:6px; color:#fde047; font-size:11px;">💡 우측 상단 [⚙️ AI 두뇌 키 등록] 시 구글 AI가 기사 속 선수의 에이스/후보 여부까지 실시간 분석해 줍니다.</div>`;
-        return;
+      // 2) [4] 함정 배당 (단순 + 마진제거 순수 과대평가) & 최근 추세
+      if (stats.diffNum >= 9.2) {
+        if (stats.fairDiffNum >= 2.5) {
+          opts[favOpt].score -= 10;
+          opts[favMaOpt].score -= 10;
+          opts[dogPlOpt].score += 8;
+          sideVotes[dogSide] += 1;
+          notes.push(`순수과대(+${stats.fairDiffNum.toFixed(1)}%) 진짜 함정`);
+        } else {
+          opts[favOpt].score -= 5;
+          opts[favMaOpt].score -= 5;
+          opts[dogPlOpt].score += 4;
+          sideVotes[dogSide] += 0.5;
+          notes.push(`단순함정(+${stats.diff}% / 순수 ${formatSignedDiff(stats.fairDiffNum, 1)}%)`);
+        }
+      } else if (stats.diffNum <= -3.0) {
+        opts[favOpt].score += 8;
+        opts[favMaOpt].score += 4;
+        sideVotes[favSide] += 1;
+        notes.push(`가치배당(${formatSignedDiff(stats.diffNum, 1)}%)`);
       }
 
-      const cleanH = cleanTeamName(cur.hT);
-      const cleanA = cleanTeamName(cur.aT);
-      const ss = stats.scoreStats;
-      const ps = stats.precisionStats;
-      const scorePromptLine = (ss && ss.count > 0)
-        ? `- 과거 유사 경기 스코어 통계(${ss.count}건): 평균 홈 ${ss.avgHG}골 vs 원정 ${ss.avgAG}골(합계 ${ss.avgTotal}골), 1점차 접전 비율 ${ss.rateOneGoal}%, 2골차이상 완승 ${ss.rateFavTwoPlus}%, 2.5오버 ${ss.rateOver25}%, 최다 출현 스코어 [${ss.topScoresStr}], TOP3 승무패 비중 [${ss.top3WdlStr}]${ss.verdict ? `\n- 스코어·체급 AI 1차 판단: ${ss.verdict.headline} (${ss.verdict.detail})` : ''}`
-        : `- 과거 유사 경기 스코어 통계: 스코어 데이터 없음`;
-      const precisionPromptLine = ps
-        ? `- 정밀 배당(무·핸디포함, ${ps.fineCount}건): ${ps.fineSummary}\n- 동일 리그(${cur.l}) 유사배당(${ps.lgMatchCount}건): ${ps.lgMatchSummary} | 리그 전체(${ps.lgAllCount}건): ${ps.lgAllSummary}\n- 정밀 보정 1차 판단: ${ps.judgment.headline}`
-        : '';
-
-      const prompt = 
-`당신은 전 세계 축구 리그의 모든 스쿼드를 꿰뚫고 있는 프로 스포츠 베팅 수석 애널리스트입니다.
-아래 경기 데이터와 외신 기사를 분석하여, 결장 선수가 '핵심 주전'인지 '단순 벤치/후보'인지 분별하고 최종 베팅 결론을 내려주세요.
-만약 오즈메이커 함정 경고가 있다면 정배당을 무조건 버리고 플핸이나 무승부를 추천해야 합니다.
-단, 초정밀 배당(무·핸디배당 포함)과 동일 리그 내 통계, 배당·득실점 체급에서 다른 신호가 나온 경우에는 이를 정밀하게 비교해 반영하세요.
-
-[경기 정보]
-- 경기: ${cleanH} vs ${cleanA} (${cur.l})
-- 배당: 홈 ${cur.h} | 무 ${cur.d} | 원정 ${cur.a} (핸디 ${cur.o}: 승 ${cur.hp} / 무 ${cur.hd} / 패 ${cur.ha})
-- 22,000건 통계 요약: 일반 우세 ${stats.genRec}, 핸디 우세 ${stats.hndRec}, 무승부 확률 ${stats.rateDraw}%
-${scorePromptLine}
-${precisionPromptLine}
-- 오즈메이커 함정 여부: ${stats.isTrap ? '🚨 함정 경고 (+'+stats.diff+'% 과대평가됨! 정배 탈락 ➔ '+stats.oppHnd+' 추천)' : '적정 배당 ('+stats.diff+'%)'}
-- 수집된 텍스트: ${newsCorpus.slice(0, 500) || '특이 외신 기사 없음'}
-
-[답변 형식 (한국어로 명확히 작성)]
-[선수 판독]: 기사에 언급된 결장자가 팀의 '핵심 주전'인지 '단순 후보'인지 1문장으로 명확히 구분
-[전력 평가]: 실질적인 전력 누수 영향도 및 정밀배당·동일리그 성향 1문장
-[최종 추천]: 1순위 추천 픽(함정 발생 시 정배 탈락시키고 플핸 or 무승부 추천!)과 확신도(%), 고배당/예상 스코어 노림수
-[총평]: 핵심 근거 2줄 요약`;
-
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
-
-      fetch(geminiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          tools: [{ googleSearch: {} }],
-          generationConfig: { maxOutputTokens: 2048 }
-        })
-      })
-      .then(res => res.json())
-      .then(data => {
-        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-        const aiText = parts.filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim();
-        if (aiText) {
-          pickEl.innerText = `★ 구글 Gemini 실시간 결장·정밀·스코어 판독 완료`;
-          subEl.innerHTML = `<b>실시간 최신 전력·정밀배당·리그 융합 분석 완료</b>`;
-          summaryEl.innerText = aiText;
-        } else {
-          renderV2RuleVerdict(cur, stats, homeKeyInjury, awayKeyInjury, winId);
-        }
-      })
-      .catch(err => {
-        renderV2RuleVerdict(cur, stats, homeKeyInjury, awayKeyInjury, winId);
-      });
-    }
-
-    function renderV2RuleVerdict(cur, stats, homeKeyInjury, awayKeyInjury, winId) {
-      const pickEl = document.getElementById(`verdictPick_${winId}`);
-      const subEl = document.getElementById(`verdictSub_${winId}`);
-      const summaryEl = document.getElementById(`verdictSummary_${winId}`);
-
-      let bestPick = "";
-      let confidence = 0;
-      let reasonList = [];
-      let summaryText = "";
-
-      if (stats.isTrap) {
-        bestPick = `[핸디] ${stats.oppHnd}`;
-        confidence = parseFloat(stats.rHnd) || 55.0;
-
-        reasonList.push(`오즈메이커 함정(+${stats.diff}%)으로 정배(${stats.favTeam}) 탈락`);
-        reasonList.push(`반대편 플핸 방어선 구축`);
-
-        if (homeKeyInjury || awayKeyInjury) {
-          reasonList.push(`결장 악재 반영`);
-          confidence += 5.0;
-        }
-
-        confidence = Math.min(94.0, Math.max(62.0, confidence)).toFixed(1);
-
-        summaryText = `오즈메이커가 ${stats.favTeam}의 승률을 +${stats.diff}% 과대평가한 위험한 함정 경기입니다. 정배당을 과감히 버리고, 2배 안팎의 [${stats.oppHnd}]를 최종 주력으로 추천하며, 고배당 노림수로는 [일반 무승부 (${cur.d}배)]를 강력 추천합니다.`;
-
-      } else {
-        if (parseFloat(stats.rY) >= parseFloat(stats.rW)) {
-          bestPick = `[핸디] ${stats.pickY_Name} (${stats.pickY_Odd}배)`;
-          confidence = parseFloat(stats.rY);
-        } else {
-          bestPick = `[일반] ${stats.pickW_Name} (${stats.pickW_Odd}배)`;
-          confidence = parseFloat(stats.rW);
-        }
-
-        reasonList.push(`빅데이터 적중률 ${confidence}% 기반`);
-
-        if (homeKeyInjury || awayKeyInjury) {
-          const victimTeam = homeKeyInjury ? cur.hT : cur.aT;
-          reasonList.push(`${victimTeam} 결장 악재 반영`);
-          confidence += 8.0;
-        }
-
-        confidence = Math.min(96.0, Math.max(60.0, confidence)).toFixed(1);
-
-        if (parseFloat(stats.rateDraw) >= 26.0) {
-          summaryText = `무승부 확률(${stats.rateDraw}%)이 통계적으로 매우 높은 박빙 매치입니다. 안전하게는 ${bestPick}를 축으로 삼고, 고배당으로는 무승부 단통 저격이 유효합니다.`;
-        } else {
-          summaryText = `빅데이터 동일 색칠 패턴(${confidence}%)과 전력이 안정적으로 일치하는 적정 배당 경기입니다. ${bestPick}를 최우선 주력으로 추천합니다.`;
+      const rt = stats.recentTrendObj;
+      if (rt && rt.recentCount >= 5) {
+        if (rt.delta <= -4.0) {
+          opts[favOpt].score -= 5;
+          opts[dogPlOpt].score += 4;
+          sideVotes[dogSide] += 1;
+          notes.push(`최근추세 하락(${rt.recentFavRate}%)`);
+        } else if (rt.delta >= 4.0) {
+          opts[favOpt].score += 5;
+          opts[favMaOpt].score += 3;
+          sideVotes[favSide] += 1;
+          notes.push(`최근추세 상승(${rt.recentFavRate}%)`);
         }
       }
 
+      // 3) [4-1] 스코어 · 5가지 시나리오 · 1점차 비율
       const ss = stats.scoreStats;
-      if (ss && ss.count >= 3) {
+      if (ss && ss.count >= 5) {
         const oneGoalRate = parseFloat(ss.rateOneGoal);
-        const over25Rate = parseFloat(ss.rateOver25);
-        if (oneGoalRate >= 45.0) {
-          reasonList.push(`1점차 접전 ${ss.rateOneGoal}%`);
-          summaryText += ` 스코어 통계상 1점차 접전 비율이 ${ss.rateOneGoal}%(평균 ${ss.avgHG}:${ss.avgAG})로 높으므로 다득점 마핸 승부보다는 1점차 접전/플핸·무승부 가능성을 함께 염두에 두세요.`;
-        } else if (over25Rate >= 60.0) {
-          reasonList.push(`다득점(2.5오버 ${ss.rateOver25}%)`);
-          summaryText += ` 과거 유사 경기 평균 득점이 ${ss.avgTotal}골(2.5오버 ${ss.rateOver25}%)로 난타전 성향이 강하며, 최다 출현 스코어는 [${ss.topScoresStr}]입니다.`;
-        } else if (over25Rate <= 35.0) {
-          reasonList.push(`저득점(언더 ${(100 - over25Rate).toFixed(1)}%)`);
-          summaryText += ` 과거 유사 경기 평균 득점이 ${ss.avgTotal}골의 저득점 수비전 성향이어서 [${ss.topScoresStr}] 같은 빡빡한 스코어 흐름이 예상됩니다.`;
-        } else if (ss.verdict) {
-          summaryText += ` [${ss.verdict.headline}]`;
+        const fav2Rate = parseFloat(ss.rateFavTwoPlus);
+        if (oneGoalRate >= 42.0 && fav2Rate < 26.0) {
+          opts[favMaOpt].score -= 6;
+          opts[favOpt].score += 3;
+          opts[dogPlOpt].score += 3;
+          notes.push(`1점차 접전(${ss.rateOneGoal}%)으로 마핸 불리`);
+        } else if (fav2Rate >= 30.0 && ss.favGoalAdv >= 0.45) {
+          opts[favOpt].score += 4;
+          opts[favMaOpt].score += 6;
+          sideVotes[favSide] += 1;
+          notes.push(`득실차(+${ss.favGoalAdv.toFixed(2)}골)·2골차(${fav2Rate}%) 우위`);
         }
       }
 
+      // 4) [4-2] 초정밀 배당 & 동일 리그 보정
       const ps = stats.precisionStats;
-      if (ps && ps.judgment && (ps.judgment.shiftType === "up" || ps.judgment.shiftType === "down" || ps.judgment.shiftType === "mixed")) {
-        reasonList.push(`정밀·리그 보정(${ps.judgment.shiftVal >= 0 ? "+" : ""}${ps.judgment.shiftVal.toFixed(1)}%p)`);
-        summaryText += ` ${ps.judgment.headline}`;
+      if (ps && ps.judgment) {
+        const j = ps.judgment;
+        if (j.shiftType === "up") {
+          opts[favOpt].score += 6;
+          opts[favMaOpt].score += 4;
+          sideVotes[favSide] += 1;
+          notes.push(`정밀·리그 정배 상향(+${j.shiftVal.toFixed(1)}%p)`);
+        } else if (j.shiftType === "down") {
+          opts[favOpt].score -= 6;
+          opts[favMaOpt].score -= 5;
+          opts[dogPlOpt].score += 6;
+          sideVotes[dogSide] += 1;
+          notes.push(`정밀·리그 정배 하향(${j.shiftVal.toFixed(1)}%p)`);
+        }
       }
 
-      pickEl.innerText = `★ 최종 주력: ${bestPick}`;
-      subEl.innerHTML = `<b>최종 확신도: ${confidence}%</b> (${reasonList.join(" + ")})`;
-      summaryEl.innerText = `💬 [AI 총평] ${summaryText}`;
+      // 5) [4-3] 팀별 최근 폼 · 홈/원정 · 맞대결
+      const tf = stats.teamForm;
+      if (tf && tf.edgeSide !== "none") {
+        if (tf.edgeSide === "home") {
+          opts.H.score += 7;
+          opts.HP.score += 6;
+          opts.A.score -= 4;
+          opts.HA.score -= 4;
+          sideVotes.home += 1;
+          notes.push(`홈(${cur.hT}) 최근폼·전적 우세`);
+        } else if (tf.edgeSide === "away") {
+          opts.A.score += 7;
+          opts.HA.score += 6;
+          opts.H.score -= 4;
+          opts.HP.score -= 4;
+          sideVotes.away += 1;
+          notes.push(`원정(${cur.aT}) 최근폼·전적 우세`);
+        }
+        if (tf.favRoleLow) {
+          opts[favOpt].score -= 4;
+          opts[dogPlOpt].score += 4;
+          notes.push(`정배팀 정배시 승률 저조`);
+        }
+      }
+
+      const ranked = Object.values(opts).sort((a, b) => b.score - a.score);
+      const best = ranked[0];
+      const second = ranked[1];
+
+      const chosenSide = best.side;
+      const oppSide = chosenSide === "home" ? "away" : "home";
+      const agreePts = sideVotes[chosenSide];
+      const oppPts = sideVotes[oppSide];
+      let agreeLabel = "";
+      if (agreePts >= 3.0 && oppPts <= 0.5) agreeLabel = `🔥 강력 일치 (찬성 ${agreePts.toFixed(0)} vs 반대 ${oppPts.toFixed(0)})`;
+      else if (agreePts >= oppPts + 1.0) agreeLabel = `✅ 우세 (찬성 ${agreePts.toFixed(1)} vs 반대 ${oppPts.toFixed(1)})`;
+      else agreeLabel = `⚠️ 신호 혼전·충돌 (찬성 ${agreePts.toFixed(1)} vs 반대 ${oppPts.toFixed(1)} — 신중 접근)`;
+
+      const drawAlert = (stats.rateDrawNum >= 27.0 || (ss && ss.top1IsDraw && stats.rateDrawNum >= 24.5))
+        ? `무승부 (${cur.d}배, ${stats.rateDraw}%)`
+        : (parseFloat(stats.rateHdDraw) >= 25.0 ? `핸디무 (${cur.hd}배, ${stats.rateHdDraw}%)` : "");
+
+      const finalConf = Math.min(95.0, Math.max(52.0, best.score)).toFixed(1);
+      const bestPickText = `[${best.cat}] ${best.label}`;
+
+      return {
+        best,
+        second,
+        bestPickText,
+        finalConf,
+        agreeLabel,
+        drawAlert,
+        notes
+      };
+    }
+
+    function renderV2RuleVerdict(cur, stats, winId) {
+      const pickEl = document.getElementById(`verdictPick_${winId}`);
+      const subEl = document.getElementById(`verdictSub_${winId}`);
+      const summaryEl = document.getElementById(`verdictSummary_${winId}`);
+
+      const res = computeUnifiedRuleVerdict(cur, stats);
+
+      pickEl.innerText = `★ 종합 최종 주력: ${res.bestPickText}`;
+      subEl.innerHTML = `<b>종합 점수: ${res.finalConf}점</b> | ${res.agreeLabel}`;
+
+      let body = `• 1순위 최종 주력: ${res.bestPickText}\n• 2순위 보조 픽: [${res.second.cat}] ${res.second.label}`;
+      if (res.drawAlert) body += `\n• 고배당 무 노림수: ${res.drawAlert}`;
+      if (res.notes.length > 0) body += `\n• 반영된 핵심 근거: ${res.notes.join(" / ")}`;
+      else body += `\n• 반영된 핵심 근거: 기본 빅데이터 승률 및 배당 균형`;
+
+      summaryEl.innerText = body;
     }
 
     function closeWindow(winId) {
