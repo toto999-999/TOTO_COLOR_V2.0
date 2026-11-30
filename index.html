@@ -16,7 +16,7 @@
     .sub-desc { font-size: 13px; color: #64748b; }
 
     .main-tab-nav { display: flex; gap: 4px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
-    .tab-btn { flex: 1; height: 38px; border-radius: 8px; border: none; font-size: 13px; font-weight: 800; color: #475569; background: transparent; cursor: pointer; transition: all 0.15s ease; padding: 0; }
+    .tab-btn { flex: 1; height: 38px; border-radius: 8px; border: none; font-size: 12.5px; font-weight: 800; color: #475569; background: transparent; cursor: pointer; transition: all 0.15s ease; padding: 0; white-space: nowrap; }
     .tab-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3); }
 
     .sync-status-box { background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px; color: #065f46; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
@@ -42,8 +42,19 @@
     .match-card:active { background: #f8fafc; border-color: #2563eb; transform: scale(0.98); }
     .match-card.toto-card { border: 1.5px solid #3F14F8; box-shadow: 0 4px 10px rgba(63, 20, 248, 0.15); }
     
+    /* ★ 추천 탭 카드 등급 스타일 */
+    .match-card.rec-s { border: 2px solid #f59e0b; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18); background: linear-gradient(180deg, #fffbeb 0%, #ffffff 28%); }
+    .match-card.rec-a { border: 1.5px solid #2563eb; box-shadow: 0 3px 9px rgba(37, 99, 235, 0.12); }
+    .match-card.rec-trap { border: 1.5px solid #dc2626; box-shadow: 0 3px 9px rgba(220, 38, 38, 0.12); }
+    .rec-badge-s { font-size: 11px; font-weight: 900; background: linear-gradient(135deg, #d97706, #f59e0b); color: #ffffff; padding: 2px 7px; border-radius: 4px; }
+    .rec-badge-a { font-size: 11px; font-weight: 800; background: #2563eb; color: #ffffff; padding: 2px 7px; border-radius: 4px; }
+    .rec-badge-trap { font-size: 11px; font-weight: 800; background: #dc2626; color: #ffffff; padding: 2px 7px; border-radius: 4px; }
+    .rec-summary-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 11.5px; line-height: 1.55; color: #1e293b; }
+    .rec-pick-line { font-size: 12.5px; font-weight: 900; color: #1e3a8a; margin-bottom: 2px; }
+    .rec-stat-card { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22); }
+
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .badge-wrap { display: flex; gap: 4px; align-items: center; }
+    .badge-wrap { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
     .row-badge { font-size: 11px; font-weight: 800; background: #e2e8f0; color: #0f172a; padding: 2px 6px; border-radius: 4px; }
     .league-badge { font-size: 11px; font-weight: 700; background: #e0e7ff; color: #3730a3; padding: 2px 6px; border-radius: 4px; }
     .toto-badge { font-size: 11px; font-weight: 800; background: #3F14F8; color: #ffffff; padding: 2px 6px; border-radius: 4px; }
@@ -123,9 +134,10 @@
       <div class="sub-desc">빅데이터 통계 + 스코어·체급·팀폼 종합 판정</div>
     </div>
 
-    <!-- 상단 3개 메인 탭 -->
+    <!-- 상단 4개 메인 탭 (기존 3개 탭 + 추천 탭) -->
     <div class="main-tab-nav">
       <button class="tab-btn active" id="tabBtnMatches" onclick="switchMainTab('matches')">🔥 경기</button>
+      <button class="tab-btn" id="tabBtnRecommend" onclick="switchMainTab('recommend')">⭐ 추천</button>
       <button class="tab-btn" id="tabBtnFilter" onclick="switchMainTab('filter')">🔍 필터</button>
       <button class="tab-btn" id="tabBtnToto" onclick="switchMainTab('toto')">⚽ 승무패</button>
     </div>
@@ -243,6 +255,82 @@
       <div class="match-list" id="matchListContainer">
         <div style="text-align:center; padding:40px 10px; color:#94a3b8; font-size:14px;">
           데이터를 불러오는 중입니다...
+        </div>
+      </div>
+    </div>
+
+    <!-- [탭 신규] ⭐ 고신뢰 AI 추천 경기 전용 탭 -->
+    <div id="tabContentRecommend" style="display:none; flex-direction:column;">
+      <div class="filter-panel" style="margin-bottom:12px;">
+        <div class="filter-group-title">⭐ 고신뢰 AI 자동 추천 선별 기준</div>
+        <div style="font-size:11.5px; color:#475569; line-height:1.5; margin-bottom:10px; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+          • <b>1차 필터</b>: 충분한 매칭 표본 + <code>⚠️ 혼전·충돌</code> 자동 제외<br>
+          • <b>2차 검증</b>: 과거 동일 브리핑의 <b>실제 적중률 & 예상 ROI</b> 교차 검증
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div class="combo-item">
+            <label style="text-align:left; color:#1e3a8a;">최소 매칭 건수</label>
+            <select id="recMinMatch">
+              <option value="15">15건 이상 (넓게)</option>
+              <option value="20" selected>20건 이상 (권장)</option>
+              <option value="30">30건 이상 (엄격)</option>
+              <option value="50">50건 이상 (초엄격)</option>
+            </select>
+          </div>
+          <div class="combo-item">
+            <label style="text-align:left; color:#1e3a8a;">표시할 추천 등급</label>
+            <select id="recTierFilter">
+              <option value="all" selected>전체 추천 (S + A + 함정노림)</option>
+              <option value="sa">안정형만 (🏆 S급 + ✅ A급)</option>
+              <option value="s_only">최정예만 (🏆 S급 강력일치)</option>
+              <option value="trap">🚨 함정회피·고배당만</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="combo-item">
+            <label style="text-align:left; color:#1e3a8a;">과거 브리핑 검증 기준</label>
+            <select id="recVerifyMode">
+              <option value="balanced" selected>균형 (적중 55%↑ 또는 ROI 98%↑)</option>
+              <option value="strict">엄격 (적중 60%↑ & ROI 102%↑)</option>
+              <option value="roi_only">수익중심 (과거 ROI 105%↑)</option>
+              <option value="signal_only">신호만 체크 (과거검증 참고만)</option>
+            </select>
+          </div>
+          <div class="combo-item" style="justify-content:flex-end;">
+            <label style="cursor:pointer; height:36px; background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:6px; padding:0 8px; font-size:12px; font-weight:800; color:#3730a3; display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" id="recTotoOnly" style="width:16px; height:16px; cursor:pointer;">
+              ⚽ 승무패 경기만
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-btn-row" style="margin-bottom:0;">
+          <button class="btn-run-filter" onclick="runRecommendScan(true)" style="background:linear-gradient(135deg, #d97706, #f59e0b);">⭐ 추천 경기 자동 스캔</button>
+        </div>
+      </div>
+
+      <div id="recStatCard" class="rec-stat-card" style="display:none;">
+        <div class="stat-header" id="recStatHeader">⭐ 오늘 추천 스캔 결과</div>
+        <div class="stat-row" style="margin-bottom:4px;">
+          <div class="stat-box">🏆 S급: <span class="stat-val" id="recCntS">0건</span></div>
+          <div class="stat-box">✅ A급: <span class="stat-val" id="recCntA">0건</span></div>
+          <div class="stat-box">🚨 함정노림: <span class="stat-val" id="recCntTrap">0건</span></div>
+        </div>
+        <div style="font-size:11px; color:#cbd5e1; text-align:center;" id="recStatSub">
+          전체 예정 경기 중 엄선된 고신뢰 경기만 표시됩니다.
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <button class="btn-close-all" onclick="closeAllPopups()">❌ 열린 분석창 모두 닫기</button>
+      </div>
+
+      <div class="match-list" id="recommendListContainer">
+        <div style="text-align:center; padding:35px 12px; color:#94a3b8; font-size:13.5px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;">
+          데이터를 불러온 후 <b>[⭐ 추천 경기 자동 스캔]</b>을 실행합니다.
         </div>
       </div>
     </div>
@@ -399,6 +487,8 @@
     let pastDB = [];
     let currentFilteredList = [];
     let currentBriefingFilteredList = [];
+    let currentRecommendList = [];
+    let recommendScanned = false;
     let totoUpcomingList = [];
     let totoPastDB = [];
     let topZIndex = 2000;
@@ -420,6 +510,8 @@
       briefingPreIdxCache = null;
       briefingStatsCache = {};
       rowBriefingCache = {};
+      currentRecommendList = [];
+      recommendScanned = false;
     }
 
     function formatSignedDiff(val, digits = 1) {
@@ -678,16 +770,24 @@
 
     function switchMainTab(tab) {
       document.getElementById('tabBtnMatches').classList.remove('active');
+      document.getElementById('tabBtnRecommend').classList.remove('active');
       document.getElementById('tabBtnFilter').classList.remove('active');
       document.getElementById('tabBtnToto').classList.remove('active');
 
       document.getElementById('tabContentMatches').style.display = 'none';
+      document.getElementById('tabContentRecommend').style.display = 'none';
       document.getElementById('tabContentFilter').style.display = 'none';
       document.getElementById('tabContentToto').style.display = 'none';
 
       if (tab === 'matches') {
         document.getElementById('tabBtnMatches').classList.add('active');
         document.getElementById('tabContentMatches').style.display = 'block';
+      } else if (tab === 'recommend') {
+        document.getElementById('tabBtnRecommend').classList.add('active');
+        document.getElementById('tabContentRecommend').style.display = 'flex';
+        if (!recommendScanned && todayList.length > 0 && pastDB.length > 0) {
+          runRecommendScan(false);
+        }
       } else if (tab === 'filter') {
         document.getElementById('tabBtnFilter').classList.add('active');
         document.getElementById('tabContentFilter').style.display = 'flex';
@@ -864,10 +964,14 @@
         document.getElementById('syncBox').style.display = 'flex';
         document.getElementById('syncText').innerText = `📁 수동 파일 로드 완료 (대상: ${todayList.length}건 / DB: ${pastDB.length}건)`;
         document.getElementById('syncTime').innerText = `승무패 인식 ${totoUpcomingList.length+totoPastDB.length}건`;
+        document.getElementById('sectionTitleText').innerText = `🔥 오늘의 분석 대상 경기 (${todayList.length}건)`;
         
         invalidateMetricsCache();
         renderMatchList();
         renderTotoList();
+        if (document.getElementById('tabContentRecommend').style.display === 'flex') {
+          runRecommendScan(false);
+        }
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1098,7 +1202,7 @@
     // ★ [고속 브리핑 재계산] analyzeMatch와 100% 동일한 최근구간·점수·세부태그 계산
     function computeBriefingForPastItem(cur, rowIdxInPastDB, isTotoMode) {
       const cacheKey = `${rowIdxInPastDB}_${isTotoMode ? 't' : 'a'}`;
-      if (rowBriefingCache[cacheKey] !== undefined) return rowBriefingCache[cacheKey];
+      if (rowIdxInPastDB >= 0 && rowBriefingCache[cacheKey] !== undefined) return rowBriefingCache[cacheKey];
 
       const targetHandi = normHandi(cur.o);
       const baseKey = `${cur.h}_${cur.a}_${targetHandi}_${cur.w}_${cur.y}_${isTotoMode ? 'toto' : 'all'}`;
@@ -1114,7 +1218,7 @@
 
         if (!bucket || bucket.length < 3) {
           briefingStatsCache[baseKey] = null;
-          rowBriefingCache[cacheKey] = null;
+          if (rowIdxInPastDB >= 0) rowBriefingCache[cacheKey] = null;
           return null;
         }
 
@@ -1183,7 +1287,7 @@
 
         if (matchCount < 3) {
           briefingStatsCache[baseKey] = null;
-          rowBriefingCache[cacheKey] = null;
+          if (rowIdxInPastDB >= 0) rowBriefingCache[cacheKey] = null;
           return null;
         }
 
@@ -1216,6 +1320,7 @@
         const avgAGNum = scoreMatchCount > 0 ? (sumAG / scoreMatchCount) : 0;
 
         baseStats = {
+          matchCount,
           isHomeFav, favWinRateNum, rateHomeWinNum, rateDrawNum, rateAwayWinNum,
           rateHdWinNum, rateHdDrawNum, rateHdLossNum,
           diffNum, diff: diffNum.toFixed(1), fairDiffNum,
@@ -1263,7 +1368,7 @@
 
       const hKey = normTeamKey(cur.hT);
       const aKey = normTeamKey(cur.aT);
-      const cutoff = cur.row > 0 ? cur.row : Infinity;
+      const cutoff = (rowIdxInPastDB >= 0 && cur.row > 0) ? cur.row : Infinity;
 
       function fastSub(arr, limit) {
         if (!arr || arr.length === 0) return { n: 0, pts: 0, winRate: 0 };
@@ -1351,8 +1456,271 @@
       };
 
       const verdict = computeUnifiedRuleVerdict(cur, synthStats);
-      rowBriefingCache[cacheKey] = verdict;
+      verdict._meta = {
+        matchCount: baseStats.matchCount,
+        scoreMatchCount: baseStats.scoreStats.count,
+        diffNum: baseStats.diffNum,
+        fairDiffNum: baseStats.fairDiffNum,
+        isHomeFav: baseStats.isHomeFav,
+        shiftType: shiftType,
+        edgeSide: edgeSide,
+        favRoleLow: favRoleLow
+      };
+      if (rowIdxInPastDB >= 0) rowBriefingCache[cacheKey] = verdict;
       return verdict;
+    }
+
+    // ★ [신규 추천 탭] 1차 고속 스캔 + 2차 과거 브리핑 적중률 & ROI 교차 검증
+    function runRecommendScan(showAlert = true) {
+      if (!todayList.length || !pastDB.length) {
+        if (showAlert) alert("먼저 데이터를 동기화하거나 엑셀 파일을 불러와 주세요.");
+        return;
+      }
+
+      const container = document.getElementById('recommendListContainer');
+      container.innerHTML = "<div style='text-align:center; padding:35px 10px; color:#1e3a8a; font-size:13.5px; font-weight:700;'>⏳ 빅데이터 정밀 스캔 & 과거 적중률 검증 중...</div>";
+
+      setTimeout(() => {
+        const minMatch = parseInt(document.getElementById('recMinMatch').value, 10) || 20;
+        const tierFilter = document.getElementById('recTierFilter').value;
+        const verifyMode = document.getElementById('recVerifyMode').value;
+        const isTotoMode = document.getElementById('recTotoOnly').checked;
+
+        const candidates = [];
+        for (let i = 0; i < todayList.length; i++) {
+          const cur = todayList[i];
+          if (isTotoMode && !cur.isToto) continue;
+
+          const br = computeBriefingForPastItem(cur, -1, isTotoMode);
+          if (!br || !br._meta) continue;
+
+          const meta = br._meta;
+          if (meta.matchCount < minMatch) continue;
+          if (br.agreeTier === "conflict") continue; // 혼전·충돌 경기 1차 자동 제외
+
+          const isPureTrap = (meta.diffNum >= 9.2 && meta.fairDiffNum >= 2.5);
+          const dogPlKey = meta.isHomeFav ? "HA" : "HP";
+          const isTrapPlay = isPureTrap && (br.best.key === dogPlKey || br.drawAlertType !== "없음");
+
+          const hasPositiveReason = br.reasonKeys.some(k =>
+            k === "가치배당" || k === "정밀상향" || k === "홈폼우세" || k === "원정폼우세" || k === "득실2골차우위" || k === "최근상승"
+          );
+
+          let prelimType = "";
+          if (br.agreeTier === "strong" && meta.matchCount >= Math.max(30, minMatch) && meta.scoreMatchCount >= 10) {
+            prelimType = "S_CAND";
+          } else if (isTrapPlay) {
+            prelimType = "TRAP_CAND";
+          } else if (br.agreeTier === "strong" || (br.agreeTier === "favor" && hasPositiveReason)) {
+            prelimType = "A_CAND";
+          }
+
+          if (!prelimType) continue;
+          candidates.push({ cur, br, meta, prelimType });
+        }
+
+        // 2차 과거 브리핑 검증을 위한 집계 슬롯 (pastDB를 단 1회만 순회하여 고속 처리)
+        const statsExact = candidates.map(() => ({ total: 0, hits: 0, sumHitOdds: 0 }));
+        const statsPickAgree = candidates.map(() => ({ total: 0, hits: 0, sumHitOdds: 0 }));
+
+        if (candidates.length > 0) {
+          for (let i = 0; i < pastDB.length; i++) {
+            const item = getPastItem(pastDB[i], i);
+            if (!item.k || !item.s) continue;
+            if (isTotoMode && !item.isToto) continue;
+
+            const pBr = computeBriefingForPastItem(item, i, isTotoMode);
+            if (!pBr) continue;
+
+            const bk = pBr.best.key;
+            let isHit = false;
+            let hitOdd = 0;
+            if (bk === "H" && item.k === "승") { isHit = true; hitOdd = item.h; }
+            else if (bk === "A" && item.k === "패") { isHit = true; hitOdd = item.a; }
+            else if (bk === "HP" && item.s === "승") { isHit = true; hitOdd = item.hp; }
+            else if (bk === "HA" && item.s === "패") { isHit = true; hitOdd = item.ha; }
+
+            for (let cIdx = 0; cIdx < candidates.length; cIdx++) {
+              const cBr = candidates[cIdx].br;
+              if (pBr.bestPickType !== cBr.bestPickType || pBr.agreeTier !== cBr.agreeTier) continue;
+              if (Math.abs(pBr.finalConfNum - cBr.finalConfNum) > 5.0) continue;
+
+              statsPickAgree[cIdx].total++;
+              if (isHit) {
+                statsPickAgree[cIdx].hits++;
+                statsPickAgree[cIdx].sumHitOdds += hitOdd;
+              }
+
+              if (pBr.secondPickType === cBr.secondPickType && pBr.reasonSig === cBr.reasonSig) {
+                statsExact[cIdx].total++;
+                if (isHit) {
+                  statsExact[cIdx].hits++;
+                  statsExact[cIdx].sumHitOdds += hitOdd;
+                }
+              }
+            }
+          }
+        }
+
+        let cntS = 0, cntA = 0, cntTrap = 0;
+        const finalResults = [];
+
+        for (let cIdx = 0; cIdx < candidates.length; cIdx++) {
+          const cand = candidates[cIdx];
+          const ex = statsExact[cIdx];
+          const pa = statsPickAgree[cIdx];
+
+          // 정밀 표본 5건 이상이면 정밀 기준, 미만이면 주력+일치도 기준으로 보완
+          const useExact = ex.total >= 5;
+          const vObj = useExact ? ex : pa;
+          const vLabel = useExact ? "정밀" : "주력+일치";
+          const vTotal = vObj.total;
+          const vHits = vObj.hits;
+          const vHitRate = vTotal > 0 ? (vHits / vTotal) * 100 : 0;
+          const vRoi = vTotal > 0 ? (vObj.sumHitOdds / vTotal) * 100 : 0;
+
+          let passVerify = true;
+          if (verifyMode !== "signal_only") {
+            if (vTotal < 5) {
+              passVerify = false;
+            } else if (verifyMode === "strict") {
+              passVerify = (vHitRate >= 60.0 && vRoi >= 102.0);
+            } else if (verifyMode === "roi_only") {
+              passVerify = (vRoi >= 105.0);
+            } else {
+              // balanced
+              passVerify = (vHitRate >= 55.0 || vRoi >= 98.0);
+            }
+          }
+
+          // 명백히 과거 성적이 나쁜 패턴은 신호만 모드에서도 S급 승격 불가
+          const badPast = (vTotal >= 5 && vHitRate < 45.0 && vRoi < 85.0);
+          if (badPast && verifyMode !== "signal_only") continue;
+          if (!passVerify) continue;
+
+          let finalTier = "";
+          if (cand.prelimType === "S_CAND" && !badPast) {
+            // balanced/signal_only일 때도 S급은 최소 일정 수준 이상의 과거 신뢰도 또는 무결함 요구
+            if (verifyMode === "signal_only" || (vTotal >= 5 && (vHitRate >= 58.0 || vRoi >= 100.0))) {
+              finalTier = "S";
+            } else {
+              finalTier = "A";
+            }
+          } else if (cand.prelimType === "TRAP_CAND") {
+            finalTier = "TRAP";
+          } else {
+            finalTier = "A";
+          }
+
+          if (tierFilter === "s_only" && finalTier !== "S") continue;
+          if (tierFilter === "sa" && finalTier !== "S" && finalTier !== "A") continue;
+          if (tierFilter === "trap" && finalTier !== "TRAP") continue;
+
+          if (finalTier === "S") cntS++;
+          else if (finalTier === "A") cntA++;
+          else if (finalTier === "TRAP") cntTrap++;
+
+          cand.cur._recInfo = {
+            tier: finalTier,
+            br: cand.br,
+            meta: cand.meta,
+            vLabel,
+            vTotal,
+            vHits,
+            vHitRate,
+            vRoi
+          };
+          finalResults.push(cand.cur);
+        }
+
+        // 정렬: S -> A -> TRAP 순, 동일 등급 내에서는 일치표수 -> ROI -> 매칭건수 순
+        const tierOrder = { S: 0, A: 1, TRAP: 2 };
+        finalResults.sort((a, b) => {
+          const ra = a._recInfo;
+          const rb = b._recInfo;
+          if (tierOrder[ra.tier] !== tierOrder[rb.tier]) return tierOrder[ra.tier] - tierOrder[rb.tier];
+          const apDiff = parseFloat(rb.br.agreePts) - parseFloat(ra.br.agreePts);
+          if (Math.abs(apDiff) >= 0.1) return apDiff;
+          if (Math.abs(rb.vRoi - ra.vRoi) >= 0.5) return rb.vRoi - ra.vRoi;
+          return rb.meta.matchCount - ra.meta.matchCount;
+        });
+
+        currentRecommendList = finalResults;
+        recommendScanned = true;
+
+        const statCard = document.getElementById('recStatCard');
+        statCard.style.display = 'block';
+        document.getElementById('recStatHeader').innerText = `⭐ 추천 스캔 완료 : 총 ${finalResults.length}경기 선별 (전체 ${todayList.length}건 중)`;
+        document.getElementById('recCntS').innerText = `${cntS}건`;
+        document.getElementById('recCntA').innerText = `${cntA}건`;
+        document.getElementById('recCntTrap').innerText = `${cntTrap}건`;
+
+        if (finalResults.length === 0) {
+          container.innerHTML = "<div style='text-align:center; padding:32px 14px; color:#64748b; font-size:13px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;'>현재 기준을 충족하는 추천 경기가 없습니다.<br>위에서 <b>[과거 브리핑 검증 기준]</b>이나 <b>[최소 매칭 건수]</b>를 한 단계 낮춰 스캔해 보세요.</div>";
+          return;
+        }
+
+        let html = "";
+        finalResults.forEach((m, idx) => {
+          const info = m._recInfo;
+          const br = info.br;
+          const meta = info.meta;
+
+          let cardClass = "rec-a";
+          let tierBadge = `<span class="rec-badge-a">✅ A급 우세</span>`;
+          if (info.tier === "S") {
+            cardClass = "rec-s";
+            tierBadge = `<span class="rec-badge-s">🏆 S급 최우선</span>`;
+          } else if (info.tier === "TRAP") {
+            cardClass = "rec-trap";
+            tierBadge = `<span class="rec-badge-trap">🚨 함정·고배당</span>`;
+          }
+
+          const reasonStr = br.reasonKeys.length > 0 ? br.reasonKeys.join(" · ") : "기본 빅데이터 균형";
+          const verifyText = info.vTotal > 0
+            ? `동일브리핑[${info.vLabel}] <b>${info.vTotal}건</b> 중 <b>${info.vHits}회 적중 (${info.vHitRate.toFixed(1)}%)</b> | 예상 ROI <b style="color:${info.vRoi >= 100 ? '#dc2626' : '#2563eb'};">${info.vRoi.toFixed(1)}%</b>`
+            : `동일브리핑 과거 표본 부족 (0건)`;
+
+          let isH = (m.w==="정배당" && m.h<m.a) || (m.w==="역배당" && m.h>m.a) || m.x==="승";
+          let isD = (m.w==="무배당") || m.x==="무";
+          let isA = (m.w==="정배당" && m.h>m.a) || (m.w==="역배당" && m.h<m.a) || m.x==="패";
+          let isHp = (m.y==="정배당" && m.hp<m.ha) || (m.y==="역배당" && m.hp>m.ha) || m.z==="승";
+          let isHd = (m.y==="무배당") || m.z==="무";
+          let isHa = (m.y==="정배당" && m.hp>m.ha) || (m.y==="역배당" && m.hp<m.ha) || m.z==="패";
+
+          html += `
+            <div class="match-card ${cardClass}" onclick="analyzeMatch(${idx}, ${isTotoMode ? 'true' : 'false'}, 'recommend')">
+              <div class="card-top">
+                <div class="badge-wrap">
+                  ${tierBadge}
+                  <span class="row-badge">${m.row}행</span>
+                  <span class="league-badge">${m.l || '축구'}</span>
+                  ${m.isToto ? '<span class="toto-badge">⚽ 승무패</span>' : ''}
+                </div>
+                <span class="handi-badge">[${m.o || '0'}] 핸디</span>
+              </div>
+              <div class="teams">${m.hT} VS ${m.aT}</div>
+              <div class="rec-summary-box">
+                <div class="rec-pick-line">★ 1순위: ${br.bestPickText} · ${br.finalConf}점 (${br.agreeShort} ${br.agreePts}:${br.oppPts})</div>
+                <div>• 매칭 표본: <b>${meta.matchCount}건</b> (스코어 ${meta.scoreMatchCount}건)${br.drawAlert ? ` | 무노림: <b>${br.drawAlert}</b>` : ''}</div>
+                <div>• 과거 검증: ${verifyText}</div>
+                <div style="color:#475569;">• 핵심 근거: ${reasonStr}</div>
+              </div>
+              <div class="odds-row">
+                <div class="odd-box ${isH ? 'colored' : ''}">홈 ${m.h}</div>
+                <div class="odd-box ${isD ? 'colored' : ''}">무 ${m.d}</div>
+                <div class="odd-box ${isA ? 'colored' : ''}">원정 ${m.a}</div>
+              </div>
+              <div class="odds-row">
+                <div class="odd-box ${isHp ? 'colored' : ''}">핸승 ${m.hp}</div>
+                <div class="odd-box ${isHd ? 'colored' : ''}">핸무 ${m.hd}</div>
+                <div class="odd-box ${isHa ? 'colored' : ''}">핸패 ${m.ha}</div>
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      }, 20);
     }
 
     function updateBriefingRefPreview() {
@@ -2207,6 +2575,7 @@
     function analyzeMatch(idx, isTotoMode = false, source = 'today') {
       let cur;
       if (source === 'today') cur = todayList[idx];
+      else if (source === 'recommend') cur = currentRecommendList[idx];
       else if (source === 'filter') cur = currentFilteredList[idx];
       else if (source === 'briefing') cur = currentBriefingFilteredList[idx];
       else if (source === 'totoUpcoming') cur = totoUpcomingList[idx];
@@ -3120,4 +3489,4 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
     }
   </script>
 </body>
-</html>
+</html
