@@ -264,8 +264,8 @@
       <div class="filter-panel" style="margin-bottom:12px;">
         <div class="filter-group-title">⭐ 고신뢰 AI 자동 추천 선별 기준</div>
         <div style="font-size:11.5px; color:#475569; line-height:1.5; margin-bottom:10px; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
-          • <b>1차 필터</b>: 충분한 매칭 표본 + <code>⚠️ 혼전·충돌</code> 자동 제외<br>
-          • <b>2차 검증</b>: 과거 동일 브리핑의 <b>실제 적중률 & 예상 ROI</b> 교차 검증
+          • <b>1차 필터</b>: 충분한 매칭 표본 + <code>⚠️ 혼전·충돌</code> 및 모순 함정정배 제외<br>
+          • <b>2차 검증</b>: 과거 동일 브리핑의 <b>실제 적중률 & 예상 ROI(100%↑)</b> 검증
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
@@ -281,10 +281,10 @@
           <div class="combo-item">
             <label style="text-align:left; color:#1e3a8a;">표시할 추천 등급</label>
             <select id="recTierFilter">
-              <option value="all" selected>전체 추천 (S + A + 함정노림)</option>
+              <option value="all" selected>전체 추천 (S + A + 함정회피)</option>
               <option value="sa">안정형만 (🏆 S급 + ✅ A급)</option>
               <option value="s_only">최정예만 (🏆 S급 강력일치)</option>
-              <option value="trap">🚨 함정회피·고배당만</option>
+              <option value="trap">🚨 함정회피·플핸역습만</option>
             </select>
           </div>
         </div>
@@ -293,10 +293,10 @@
           <div class="combo-item">
             <label style="text-align:left; color:#1e3a8a;">과거 브리핑 검증 기준</label>
             <select id="recVerifyMode">
-              <option value="balanced" selected>균형 (적중 55%↑ 또는 ROI 98%↑)</option>
-              <option value="strict">엄격 (적중 60%↑ & ROI 102%↑)</option>
+              <option value="balanced" selected>균형 (적중 55%↑&ROI 100%↑ / ROI 103%↑)</option>
+              <option value="strict">엄격 (적중 60%↑ & ROI 105%↑)</option>
               <option value="roi_only">수익중심 (과거 ROI 105%↑)</option>
-              <option value="signal_only">신호만 체크 (과거검증 참고만)</option>
+              <option value="signal_only">신호만 체크 (과거검증 참고용)</option>
             </select>
           </div>
           <div class="combo-item" style="justify-content:flex-end;">
@@ -317,7 +317,7 @@
         <div class="stat-row" style="margin-bottom:4px;">
           <div class="stat-box">🏆 S급: <span class="stat-val" id="recCntS">0건</span></div>
           <div class="stat-box">✅ A급: <span class="stat-val" id="recCntA">0건</span></div>
-          <div class="stat-box">🚨 함정노림: <span class="stat-val" id="recCntTrap">0건</span></div>
+          <div class="stat-box">🚨 함정회피: <span class="stat-val" id="recCntTrap">0건</span></div>
         </div>
         <div style="font-size:11px; color:#cbd5e1; text-align:center;" id="recStatSub">
           전체 예정 경기 중 엄선된 고신뢰 경기만 표시됩니다.
@@ -1478,7 +1478,7 @@
       }
 
       const container = document.getElementById('recommendListContainer');
-      container.innerHTML = "<div style='text-align:center; padding:35px 10px; color:#1e3a8a; font-size:13.5px; font-weight:700;'>⏳ 빅데이터 정밀 스캔 & 과거 적중률 검증 중...</div>";
+      container.innerHTML = "<div style='text-align:center; padding:35px 10px; color:#1e3a8a; font-size:13.5px; font-weight:700;'>⏳ 빅데이터 정밀 스캔 & 과거 적중률·ROI 검증 중...</div>";
 
       setTimeout(() => {
         const minMatch = parseInt(document.getElementById('recMinMatch').value, 10) || 20;
@@ -1498,20 +1498,28 @@
           if (meta.matchCount < minMatch) continue;
           if (br.agreeTier === "conflict") continue; // 혼전·충돌 경기 1차 자동 제외
 
-          const isPureTrap = (meta.diffNum >= 9.2 && meta.fairDiffNum >= 2.5);
+          const favOpt = meta.isHomeFav ? "H" : "A";
+          const favMaOpt = meta.isHomeFav ? "HP" : "HA";
           const dogPlKey = meta.isHomeFav ? "HA" : "HP";
-          const isTrapPlay = isPureTrap && (br.best.key === dogPlKey || br.drawAlertType !== "없음");
+          const isPureTrap = (meta.diffNum >= 9.2 && meta.fairDiffNum >= 2.5);
+          const isFavSidePick = (br.best.key === favOpt || br.best.key === favMaOpt);
+
+          // ★ 모순 경기 차단: 순수 함정 정배인데 1순위가 여전히 정배/정배마핸으로 남은 경우는 추천 제외
+          if (isPureTrap && isFavSidePick) continue;
+
+          // ★ 함정·고배당 특화: 순수 함정으로 실제로 1순위가 반대편 언더독 플핸(dogPlKey)으로 뒤집힌 경우만 선별
+          const isTrapPlay = isPureTrap && (br.best.key === dogPlKey);
 
           const hasPositiveReason = br.reasonKeys.some(k =>
             k === "가치배당" || k === "정밀상향" || k === "홈폼우세" || k === "원정폼우세" || k === "득실2골차우위" || k === "최근상승"
           );
 
           let prelimType = "";
-          if (br.agreeTier === "strong" && meta.matchCount >= Math.max(30, minMatch) && meta.scoreMatchCount >= 10) {
-            prelimType = "S_CAND";
-          } else if (isTrapPlay) {
+          if (isTrapPlay) {
             prelimType = "TRAP_CAND";
-          } else if (br.agreeTier === "strong" || (br.agreeTier === "favor" && hasPositiveReason)) {
+          } else if (!isPureTrap && br.agreeTier === "strong" && meta.matchCount >= Math.max(30, minMatch) && meta.scoreMatchCount >= 10) {
+            prelimType = "S_CAND";
+          } else if (!isPureTrap && (br.agreeTier === "strong" || (br.agreeTier === "favor" && hasPositiveReason))) {
             prelimType = "A_CAND";
           }
 
@@ -1584,24 +1592,25 @@
             if (vTotal < 5) {
               passVerify = false;
             } else if (verifyMode === "strict") {
-              passVerify = (vHitRate >= 60.0 && vRoi >= 102.0);
+              passVerify = (vHitRate >= 60.0 && vRoi >= 105.0);
             } else if (verifyMode === "roi_only") {
               passVerify = (vRoi >= 105.0);
             } else {
-              // balanced
-              passVerify = (vHitRate >= 55.0 || vRoi >= 98.0);
+              // balanced: 적중 55%↑ & ROI 100%↑ 또는 ROI 103%↑
+              passVerify = ((vHitRate >= 55.0 && vRoi >= 100.0) || vRoi >= 103.0);
             }
           }
 
-          // 명백히 과거 성적이 나쁜 패턴은 신호만 모드에서도 S급 승격 불가
-          const badPast = (vTotal >= 5 && vHitRate < 45.0 && vRoi < 85.0);
+          const badPast = (vTotal >= 5 && (vRoi < 90.0 || (vHitRate < 45.0 && vRoi < 95.0)));
           if (badPast && verifyMode !== "signal_only") continue;
           if (!passVerify) continue;
 
           let finalTier = "";
           if (cand.prelimType === "S_CAND" && !badPast) {
-            // balanced/signal_only일 때도 S급은 최소 일정 수준 이상의 과거 신뢰도 또는 무결함 요구
-            if (verifyMode === "signal_only" || (vTotal >= 5 && (vHitRate >= 58.0 || vRoi >= 100.0))) {
+            if (
+              verifyMode === "signal_only" ||
+              (vTotal >= 5 && ((vHitRate >= 58.0 && vRoi >= 96.0) || (vHitRate >= 50.0 && vRoi >= 100.0)))
+            ) {
               finalTier = "S";
             } else {
               finalTier = "A";
@@ -1656,7 +1665,7 @@
         document.getElementById('recCntTrap').innerText = `${cntTrap}건`;
 
         if (finalResults.length === 0) {
-          container.innerHTML = "<div style='text-align:center; padding:32px 14px; color:#64748b; font-size:13px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;'>현재 기준을 충족하는 추천 경기가 없습니다.<br>위에서 <b>[과거 브리핑 검증 기준]</b>이나 <b>[최소 매칭 건수]</b>를 한 단계 낮춰 스캔해 보세요.</div>";
+          container.innerHTML = "<div style='text-align:center; padding:32px 14px; color:#64748b; font-size:13px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;'>현재 기준을 충족하는 추천 경기가 없습니다.<br>위에서 <b>[과거 브리핑 검증 기준]</b>이나 <b>[최소 매칭 건수]</b>를 조정해 스캔해 보세요.</div>";
           return;
         }
 
@@ -1673,8 +1682,17 @@
             tierBadge = `<span class="rec-badge-s">🏆 S급 최우선</span>`;
           } else if (info.tier === "TRAP") {
             cardClass = "rec-trap";
-            tierBadge = `<span class="rec-badge-trap">🚨 함정·고배당</span>`;
+            tierBadge = `<span class="rec-badge-trap">🚨 함정회피·플핸</span>`;
           }
+
+          const favTeamName = meta.isHomeFav ? m.hT : m.aT;
+          const pickLineHtml = info.tier === "TRAP"
+            ? `<div class="rec-pick-line" style="color:#dc2626;">🚨 정배(${favTeamName}) 함정 회피 ▶ 반대 ${br.bestPickText} · ${br.finalConf}점 (${br.agreeShort} ${br.agreePts}:${br.oppPts})</div>`
+            : `<div class="rec-pick-line">★ 1순위: ${br.bestPickText} · ${br.finalConf}점 (${br.agreeShort} ${br.agreePts}:${br.oppPts})</div>`;
+
+          const warnLine = (info.vTotal >= 5 && info.vRoi < 95.0)
+            ? `<div style="color:#dc2626; font-weight:800;">⚠️ 주의: 과거 ROI가 95% 미만 손해 구간입니다 (소액/패스 권장)</div>`
+            : ``;
 
           const reasonStr = br.reasonKeys.length > 0 ? br.reasonKeys.join(" · ") : "기본 빅데이터 균형";
           const verifyText = info.vTotal > 0
@@ -1701,10 +1719,11 @@
               </div>
               <div class="teams">${m.hT} VS ${m.aT}</div>
               <div class="rec-summary-box">
-                <div class="rec-pick-line">★ 1순위: ${br.bestPickText} · ${br.finalConf}점 (${br.agreeShort} ${br.agreePts}:${br.oppPts})</div>
+                ${pickLineHtml}
                 <div>• 매칭 표본: <b>${meta.matchCount}건</b> (스코어 ${meta.scoreMatchCount}건)${br.drawAlert ? ` | 무노림: <b>${br.drawAlert}</b>` : ''}</div>
                 <div>• 과거 검증: ${verifyText}</div>
                 <div style="color:#475569;">• 핵심 근거: ${reasonStr}</div>
+                ${warnLine}
               </div>
               <div class="odds-row">
                 <div class="odd-box ${isH ? 'colored' : ''}">홈 ${m.h}</div>
@@ -3489,4 +3508,4 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
     }
   </script>
 </body>
-</html
+</html>
