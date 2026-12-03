@@ -1,9 +1,10 @@
+"Victory is mine"
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes">
-  <title>승부예측 시스템 (TOTO_COLOR_V2.0)</title>
+  <title>AI 승부예측 시스템 (TOTO_COLOR_V2.0)</title>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', '맑은 고딕', sans-serif; }
@@ -110,14 +111,26 @@
     .window-body { padding: 12px; overflow-y: auto; font-size: 13px; line-height: 1.6; color: #1e293b; background: #f8fafc; }
     .report-stat-text { white-space: pre-wrap; margin-bottom: 8px; }
 
-    .news-btn-row { display: flex; margin-top: 8px; }
+    .news-btn-row { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .btn-news-link { width: 100%; height: 34px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; text-align: center; line-height: 32px; text-decoration: none; display: block; }
+    .btn-copy-ai { width: 100%; height: 36px; font-size: 12.5px; font-weight: 800; border-radius: 6px; border: none; background: linear-gradient(135deg, #059669, #0d9488); color: #ffffff; cursor: pointer; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25); }
+    .btn-copy-ai:active { transform: scale(0.98); }
 
     .verdict-box { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff; border-radius: 10px; padding: 12px 14px; margin-top: 10px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
     .verdict-title { font-size: 13.5px; font-weight: 800; color: #fde047; margin-bottom: 6px; }
     .verdict-pick { font-size: 15px; font-weight: 900; color: #ffffff; margin-bottom: 4px; }
     .verdict-sub { font-size: 12px; color: #bfdbfe; margin-bottom: 6px; }
     .verdict-summary { font-size: 12px; line-height: 1.55; color: #f1f5f9; background: rgba(0, 0, 0, 0.22); padding: 8px 10px; border-radius: 6px; border-left: 3px solid #fde047; white-space: pre-wrap; }
+
+    /* ★ 6번 실전 최종 행동 판정 박스 */
+    .meta-box { background: #0f172a; color: #f8fafc; border-radius: 10px; padding: 12px 14px; margin-top: 8px; border: 1.5px solid #334155; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2); }
+    .meta-title { font-size: 13px; font-weight: 800; color: #38bdf8; margin-bottom: 5px; }
+    .meta-headline { font-size: 14px; font-weight: 900; margin-bottom: 6px; }
+    .meta-headline.go { color: #4ade80; }
+    .meta-headline.combo { color: #fde047; }
+    .meta-headline.caution { color: #fb923c; }
+    .meta-headline.pass { color: #f87171; }
+    .meta-body { font-size: 11.8px; line-height: 1.55; color: #e2e8f0; background: rgba(255,255,255,0.06); padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; }
     
     .window-footer { padding: 8px 12px; background: #ffffff; border-top: 1px solid #e2e8f0; text-align: right; display: flex; flex-direction: column; gap: 5px; }
     .win-flt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
@@ -130,7 +143,7 @@
   <div class="container">
     <div class="header-box">
       <div class="header-badge">TOTO_COLOR_V2.0</div>
-      <div class="header-title">⚡ 승부예측 시스템 V2.0</div>
+      <div class="header-title">⚡ AI 승부예측 시스템 V2.0</div>
       <div class="sub-desc">빅데이터 통계 + 스코어·체급·팀폼 종합 판정</div>
     </div>
 
@@ -149,7 +162,7 @@
         <span class="sync-time" id="syncTime"></span>
       </div>
       <div class="file-upload-box" onclick="document.getElementById('excelFileInput').click()">
-        <span class="btn-file-label">📁 데이터 파일 직접 선택하기 (.xlsx, .xlsm)</span>
+        <span class="btn-file-label">📁 엑셀 파일 직접 선택하기 (.xlsx, .xlsm)</span>
         <input type="file" id="excelFileInput" accept=".xlsx, .xlsm, .xls" onchange="loadExcelFileManual(event)">
       </div>
 
@@ -259,10 +272,10 @@
       </div>
     </div>
 
-    <!-- [탭 신규] ⭐ 고신뢰 추천 경기 전용 탭 -->
+    <!-- [탭 신규] ⭐ 고신뢰 AI 추천 경기 전용 탭 -->
     <div id="tabContentRecommend" style="display:none; flex-direction:column;">
       <div class="filter-panel" style="margin-bottom:12px;">
-        <div class="filter-group-title">⭐ 고신뢰 자동 추천 선별 기준</div>
+        <div class="filter-group-title">⭐ 고신뢰 AI 자동 추천 선별 기준</div>
         <div style="font-size:11.5px; color:#475569; line-height:1.5; margin-bottom:10px; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
           • <b>1차 필터</b>: 충분한 매칭 표본 + <code>⚠️ 혼전·충돌</code> 및 모순 함정정배 제외<br>
           • <b>2차 검증</b>: 과거 동일 브리핑의 <b>실제 적중률 & 예상 ROI(100%↑)</b> 검증
@@ -822,7 +835,7 @@
           invalidateMetricsCache();
           
           document.getElementById('syncBox').style.display = 'flex';
-          document.getElementById('syncText').innerText = `✔ 데이터 동기화 (${todayList.length}경기)`;
+          document.getElementById('syncText').innerText = `✔ 깃허브 데이터 동기화 (${todayList.length}경기)`;
           document.getElementById('syncTime').innerText = data.updated || '';
           document.getElementById('sectionTitleText').innerText = `🔥 오늘의 분석 대상 경기 (${todayList.length}건)`;
 
@@ -3107,7 +3120,7 @@ ${precisionLines.join("\n")}`;
   ★ 폼·전적 AI 판단 ▶ ${teamForm.verdictHeadline}`;
       }
 
-      const dbNameString = isTotoMode ? "⚽ 승무패 전용 과거 DB" : "■ 과거 **,***건 일반 DB";
+      const dbNameString = isTotoMode ? "⚽ 승무패 전용 과거 DB" : "■ 과거 22,000건 일반 DB";
       const titleSuffix = isTotoMode ? "[⚽ 승무패 모드]" : "[V2.0]";
       const scoreInfo = cur.score ? ` [스코어 ${cur.score}]` : "";
 
@@ -3152,8 +3165,111 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
         isTrap, diff, diffNum, exactDiffRaw, favTeam,
         pickW_Name, pickW_Odd, pickY_Name, pickY_Odd, highYieldRec, genRec, hndRec,
         isHomeFav, oppHnd, scoreStats, precisionStats, isTotoMode,
-        fairDiffNum, recentTrendObj, teamForm
+        fairDiffNum, recentTrendObj, teamForm, matchCount
       }, titleSuffix);
+    }
+
+    // ★ [6번 메타 판정용] 단일 경기 과거 동일 브리핑 백테스팅 & 최종 실전 행동 판정
+    function evaluateMetaActionVerdict(cur, stats, briefingRes) {
+      const isTotoMode = Boolean(stats.isTotoMode);
+      let exTotal = 0, exHits = 0, exSumOdds = 0;
+      let paTotal = 0, paHits = 0, paSumOdds = 0;
+
+      for (let i = 0; i < pastDB.length; i++) {
+        const item = getPastItem(pastDB[i], i);
+        if (!item.k || !item.s) continue;
+        if (isTotoMode && !item.isToto) continue;
+
+        const pBr = computeBriefingForPastItem(item, i, isTotoMode);
+        if (!pBr) continue;
+        if (pBr.bestPickType !== briefingRes.bestPickType || pBr.agreeTier !== briefingRes.agreeTier) continue;
+        if (Math.abs(pBr.finalConfNum - briefingRes.finalConfNum) > 5.0) continue;
+
+        const bk = pBr.best.key;
+        let isHit = false, hitOdd = 0;
+        if (bk === "H" && item.k === "승") { isHit = true; hitOdd = item.h; }
+        else if (bk === "A" && item.k === "패") { isHit = true; hitOdd = item.a; }
+        else if (bk === "HP" && item.s === "승") { isHit = true; hitOdd = item.hp; }
+        else if (bk === "HA" && item.s === "패") { isHit = true; hitOdd = item.ha; }
+
+        paTotal++;
+        if (isHit) { paHits++; paSumOdds += hitOdd; }
+
+        if (pBr.secondPickType === briefingRes.secondPickType && pBr.reasonSig === briefingRes.reasonSig) {
+          exTotal++;
+          if (isHit) { exHits++; exSumOdds += hitOdd; }
+        }
+      }
+
+      const useExact = exTotal >= 5;
+      const vLabel = useExact ? "정밀" : "주력+일치";
+      const vTotal = useExact ? exTotal : paTotal;
+      const vHits = useExact ? exHits : paHits;
+      const vHitRate = vTotal > 0 ? (vHits / vTotal) * 100 : 0;
+      const vRoi = vTotal > 0 ? ((useExact ? exSumOdds : paSumOdds) / vTotal) * 100 : 0;
+
+      const bk = briefingRes.best.key;
+      const todayOdd = bk === "H" ? cur.h : (bk === "A" ? cur.a : (bk === "HP" ? cur.hp : cur.ha));
+      const todayExpRoi = vTotal > 0 ? (todayOdd * vHitRate) : 0;
+
+      const favOpt = stats.isHomeFav ? "H" : "A";
+      const favMaOpt = stats.isHomeFav ? "HP" : "HA";
+      const dogPlKey = stats.isHomeFav ? "HA" : "HP";
+      const isPureTrap = (stats.diffNum >= 9.2 && stats.fairDiffNum >= 2.5);
+      const isContradictTrap = isPureTrap && (bk === favOpt || bk === favMaOpt);
+      const isConflict = (briefingRes.agreeTier === "conflict");
+      const isStrong = (briefingRes.agreeTier === "strong");
+
+      let statusClass = "caution";
+      let headline = "";
+      let advice = "";
+
+      if (isContradictTrap) {
+        statusClass = "pass";
+        headline = `🚫 [베팅 패스 권장] 함정 정배 vs 팀 폼 모순 충돌`;
+        advice = `• ${stats.favTeam} 쪽이 순수 과대평가(+${stats.fairDiffNum.toFixed(1)}%) 함정인데도 폼 점수 때문에 정배가 1순위로 남았습니다.\n• 이런 모순 구간은 정배가 부러지기 쉬우므로 과감히 패스(또는 무승부 소액)하세요.`;
+      } else if (isConflict) {
+        statusClass = "pass";
+        headline = `🚫 [베팅 패스 권장] 지표 간 신호 혼전·충돌`;
+        advice = `• 찬성(${briefingRes.agreePts})과 반대(${briefingRes.oppPts}) 신호가 맞서 방향성이 불투명합니다. 무리한 진입을 피하세요.`;
+      } else if (vTotal >= 5 && (vRoi < 90.0 || todayExpRoi < 88.0)) {
+        statusClass = "pass";
+        if (vHitRate >= 54.0 && todayOdd < 1.60) {
+          statusClass = "caution";
+          headline = `⚖️ [단폴 비추 / 조합 보조만] 적중률(${vHitRate.toFixed(1)}%) 대비 저배당(${todayOdd}배)`;
+          advice = `• 방향은 맞으나 오늘 배당(${todayOdd}배) 기준 기댓값이 ${todayExpRoi.toFixed(1)}%로 낮아 단폴 수익성이 떨어집니다.\n• 꼭 간다면 다폴더 안정 축으로만 쓰거나, ${briefingRes.drawAlert ? `배당 가성비가 좋은 [${briefingRes.drawAlert}] 소액 노림 또는 ` : ''}패스를 권장합니다.`;
+        } else {
+          headline = `🚫 [베팅 패스 권장] 과거 동일 브리핑 수익성 부진`;
+          advice = `• 과거 동일 브리핑[${vLabel}] ${vTotal}건 실제 적중률 ${vHitRate.toFixed(1)}% (ROI ${vRoi.toFixed(1)}%)로 장기 손실 구간입니다.`;
+        }
+      } else if (stats.matchCount < 15 || vTotal < 5) {
+        statusClass = "caution";
+        headline = `⚠️ [신중 접근] 표본 부족 (매칭 ${stats.matchCount}건 / 과거검증 ${vTotal}건)`;
+        advice = `• 빅데이터 표본이 적어 우연 변수가 큽니다. 주력 승부처보다는 소액·참고용으로만 보세요.`;
+      } else if (isPureTrap && bk === dogPlKey && vRoi >= 98.0) {
+        statusClass = "go";
+        headline = `🚨 [함정 회피 역습 추천] ${briefingRes.bestPickText}`;
+        advice = `• 정배(${stats.favTeam})가 순수 함정(+${stats.fairDiffNum.toFixed(1)}%)에 걸렸고 과거 검증(적중 ${vHitRate.toFixed(1)}% / ROI ${vRoi.toFixed(1)}%)도 우수합니다.\n• 정배를 피하고 반대편 [${briefingRes.bestPickText}] 진입이 유효합니다.`;
+      } else if (isStrong && vRoi >= 100.0 && todayExpRoi >= 98.0) {
+        statusClass = "go";
+        headline = `🔥 [최종 주력 추천 — 단폴·중심축 가능] ${briefingRes.bestPickText}`;
+        advice = `• 모든 지표 강력 일치 + 과거 검증(ROI ${vRoi.toFixed(1)}%) + 오늘 배당 기댓값(${todayExpRoi.toFixed(1)}%)까지 모두 플러스 구간입니다.\n• 아래 구글 검색으로 결장자·라인업 이상만 없으면 최우선 주력으로 추천합니다.`;
+      } else if (vHitRate >= 55.0 && (vRoi >= 96.0 || todayExpRoi >= 94.0)) {
+        statusClass = "combo";
+        headline = `✅ [안정 우세 — 조합 축 / 소액 주력] ${briefingRes.bestPickText}`;
+        advice = `• 적중률(${vHitRate.toFixed(1)}%)이 안정적이고 손익 균형권(오늘 기댓값 ${todayExpRoi.toFixed(1)}%)입니다.${briefingRes.drawAlert ? `\n• 단, [${briefingRes.drawAlert}] 변수를 함께 참고하세요.` : ''}`;
+      } else {
+        statusClass = "caution";
+        headline = `⚖️ [보통 구간 — 소액 또는 패스] ${briefingRes.bestPickText}`;
+        advice = `• 기대수익률이 압도적이지 않으므로 더 확실한 S급 경기를 우선 선택하는 편이 안전합니다.`;
+      }
+
+      const backtestLine = vTotal > 0
+        ? `• 과거 검증[${vLabel}]: ${vTotal}건 중 ${vHits}회 적중 (${vHitRate.toFixed(1)}%) | 과거 ROI ${vRoi.toFixed(1)}% | 오늘배당(${todayOdd}) 기댓값 ${todayExpRoi.toFixed(1)}%`
+        : `• 과거 검증: 동일 브리핑 표본 5건 미만 (${vTotal}건)`;
+
+      const fullText = `${headline}\n${backtestLine}\n${advice}`;
+      return { statusClass, headline, backtestLine, advice, fullText };
     }
 
     function createDraggableWindow(cur, statText, stats, titleSuffix) {
@@ -3189,7 +3305,9 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
         diff: parseFloat(stats.diff),
         exactDiff: stats.exactDiffRaw,
         isTotoMode: Boolean(stats.isTotoMode),
-        briefing: briefingRes
+        briefing: briefingRes,
+        statText: statText,
+        metaFullText: "과거 동일 브리핑 검증 계산 중..."
       };
 
       const initTop = 75 + (windowCascadeCount * 25);
@@ -3223,7 +3341,14 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
             <div class="verdict-summary" id="verdictSummary_${winId}"></div>
           </div>
 
+          <div class="meta-box" id="metaBox_${winId}">
+            <div class="meta-title">🎯 [6. 실전 최종 행동 판정 (과거 ROI·모순 교차검증)]</div>
+            <div class="meta-headline caution" id="metaHead_${winId}">⏳ 과거 동일 브리핑 검증 중...</div>
+            <div class="meta-body" id="metaBody_${winId}">잠시만 기다려 주세요...</div>
+          </div>
+
           <div class="news-btn-row">
+            <button class="btn-copy-ai" id="btnCopyAI_${winId}" onclick="copyAIPrompt('${winId}')">📋 AI 심층분석 프롬프트 복사 (제미나이·GPT용)</button>
             <a href="${googleGlobalUrl}" target="_blank" class="btn-news-link">🌐 구글 현지 결장/라인업 직접 검색하기</a>
           </div>
         </div>
@@ -3249,6 +3374,91 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
       makeDraggable(winEl, document.getElementById(`header_${winId}`));
 
       renderV2RuleVerdict(briefingRes, winId);
+
+      // 6번 실전 최종 행동 판정을 비동기로 즉시 계산해 팝업 오픈 지연 방지
+      setTimeout(() => {
+        if (!document.getElementById(winId) || !windowMatchContext[winId]) return;
+        const metaRes = evaluateMetaActionVerdict(cur, stats, briefingRes);
+        windowMatchContext[winId].metaFullText = metaRes.fullText;
+
+        const headEl = document.getElementById(`metaHead_${winId}`);
+        const bodyEl = document.getElementById(`metaBody_${winId}`);
+        if (headEl && bodyEl) {
+          headEl.className = `meta-headline ${metaRes.statusClass}`;
+          headEl.innerText = metaRes.headline;
+          bodyEl.innerText = `${metaRes.backtestLine}\n${metaRes.advice}`;
+        }
+      }, 15);
+    }
+
+    function copyAIPrompt(winId) {
+      const ctx = windowMatchContext[winId];
+      if (!ctx) return;
+      const cur = ctx.cur;
+      const br = ctx.briefing;
+
+      const verdictText =
+        `• 1순위 최종 주력: ${br.bestPickText} (종합 점수: ${br.finalConf}점 | ${br.agreeLabel})\n` +
+        `• 2순위 보조 픽: [${br.second.cat}] ${br.second.label}` +
+        (br.drawAlert ? `\n• 고배당 무 노림수: ${br.drawAlert}` : '') +
+        `\n• 반영된 핵심 근거: ${br.notes.length > 0 ? br.notes.join(" / ") : "기본 빅데이터 승률 및 배당 균형"}`;
+
+      const prompt =
+`[축구 승부예측 AI 최종 종합 판정 요청]
+아래는 내가 보유한 과거 빅데이터 통계·스코어·리그·팀 폼 분석 리포트야.
+
+[요청사항]
+1) 먼저 웹 검색을 통해 [${cur.l}] ${cur.hT} vs ${cur.aT} 경기의 최신 부상·결장자, 예상 선발 라인업, 주중 경기 피로도, 순위/동기부여 이슈를 확인해줘.
+2) 그 최신 정보와 아래 빅데이터 통계(1~6번) 및 배당 가성비(ROI)를 종합해서 아래 3가지를 냉정하게 결론 내줘.
+   - 최종 행동 결론: (단폴 주력 / 조합 보조 / 고배당 무 소액 / 베팅 패스 중 택1 및 이유)
+   - 5번 브리핑 결론에 모순이나 저배당 ROI 함정이 있는지 검증
+   - 예상 경기 흐름·스코어 및 핵심 리스크
+
+==========================================
+${ctx.statText}
+
+🏆 [5. AI 전 지표 종합 최종 승부 브리핑]
+${verdictText}
+
+🎯 [6. 실전 최종 행동 판정 (과거 ROI·모순 교차검증)]
+${ctx.metaFullText}
+==========================================`;
+
+      const btn = document.getElementById(`btnCopyAI_${winId}`);
+      const showCopiedFeedback = () => {
+        if (!btn) return;
+        const orig = "📋 AI 심층분석 프롬프트 복사 (제미나이·GPT용)";
+        btn.innerText = "✔ 복사 완료! (제미나이/ChatGPT에 붙여넣기 하세요)";
+        btn.style.background = "#1d4ed8";
+        setTimeout(() => {
+          if (document.getElementById(`btnCopyAI_${winId}`)) {
+            btn.innerText = orig;
+            btn.style.background = "";
+          }
+        }, 2200);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(prompt).then(showCopiedFeedback).catch(() => {
+          fallbackCopyText(prompt);
+          showCopiedFeedback();
+        });
+      } else {
+        fallbackCopyText(prompt);
+        showCopiedFeedback();
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function computeUnifiedRuleVerdict(cur, stats) {
