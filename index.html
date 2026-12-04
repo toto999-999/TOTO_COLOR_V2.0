@@ -108,6 +108,8 @@
     .six-total-head { font-weight: 900; color: #fde047; margin-bottom: 4px; font-size: 12.2px; }
     .six-adj-box { background: linear-gradient(135deg, #1e1b4b, #312e81); color: #ffffff; border: 1.5px solid #818cf8; border-radius: 8px; padding: 9px 10px; margin-top: 6px; font-size: 11.6px; line-height: 1.55; }
     .six-adj-head { font-weight: 900; color: #67e8f9; margin-bottom: 4px; font-size: 12.2px; }
+    .six-ev-box { background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 7px; padding: 7px 9px; margin-top: 6px; font-size: 11.4px; line-height: 1.5; color: #065f46; font-weight: 700; }
+    .six-syn-box { background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 7px; padding: 7px 9px; margin-top: 6px; font-size: 11.4px; line-height: 1.5; color: #92400e; font-weight: 700; }
     .window-footer { padding: 8px 12px; background: #ffffff; border-top: 1px solid #e2e8f0; text-align: right; display: flex; flex-direction: column; gap: 5px; }
     .win-flt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .btn-win-flt { height: 32px; color: #ffffff; border: none; border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
@@ -228,11 +230,19 @@
         </div>
       </div>
 
-      <!-- ★ 최근 200경기 기반 6대 필터 가중치 + 2층(폼/H2H) 검증 학습 패널 -->
+      <!-- ★ 최근 500~2,000경기 해시 고속 학습 + 시너지 게이팅 검증 패널 -->
       <div class="weight-panel" id="weightPanel">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="font-size:12px; font-weight:800; color:#4c1d95;" id="weightStatusText">🧠 6대필터 앙상블: 기본 가중치 적용 중</span>
-          <button onclick="startWeightTraining()" id="btnTrainWeights" style="background:#7c3aed; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap;">📊 최근 200경기 학습</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:800; color:#4c1d95; flex:1; min-width:160px;" id="weightStatusText">🧠 6대필터 앙상블: 기본 가중치 적용 중</span>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <select id="trainSampleSize" style="height:28px; border-radius:5px; border:1.5px solid #c4b5fd; font-size:11px; font-weight:800; color:#4c1d95; background:#f5f3ff; padding:0 4px;">
+              <option value="500">500경기</option>
+              <option value="1000">1,000경기</option>
+              <option value="1500" selected>1,500경기</option>
+              <option value="2000">2,000경기</option>
+            </select>
+            <button onclick="startWeightTraining()" id="btnTrainWeights" style="background:#7c3aed; color:#fff; border:none; border-radius:6px; padding:5px 9px; font-size:11.5px; font-weight:800; cursor:pointer; white-space:nowrap;">📊 학습 실행</button>
+          </div>
         </div>
         <div id="weightDetailText" style="font-size:11px; color:#475569; margin-top:5px; line-height:1.5; display:none;"></div>
       </div>
@@ -452,8 +462,8 @@
     let windowMatchContext = {};
     let lastBriefingPattern = null;
 
-    const WEIGHT_STORAGE_KEY = 'toto_six_filter_weights_v3';
-    const DEFAULT_FILTER_WEIGHTS = [1.00, 1.15, 1.20, 1.35, 1.35, 1.50];
+    const WEIGHT_STORAGE_KEY = 'toto_six_filter_weights_v5';
+    const DEFAULT_FILTER_WEIGHTS = [1.00, 1.25, 1.35, 1.15, 0.00, 1.45];
     let learnedFilterModel = null;
     let isTrainingWeights = false;
 
@@ -475,17 +485,22 @@
       const dtEl = document.getElementById('weightDetailText');
       if (!stEl || !dtEl) return;
       if (!learnedFilterModel) {
-        stEl.innerText = '🧠 6대필터 앙상블: 기본 가중치 + 2층(폼·H2H) 보정';
+        stEl.innerText = '🧠 6대필터 앙상블: 기본 가중치 적용 중';
         dtEl.style.display = 'none';
       } else {
-        stEl.innerText = `🧠 학습 완료 (최근 ${learnedFilterModel.sampleSize}경기 · ${learnedFilterModel.trainedAt})`;
+        const scPct = Math.round((learnedFilterModel.bestLayer2Scale || 0) * 100);
+        stEl.innerText = `🧠 학습 완료 (${learnedFilterModel.sampleSize}경기 · 2층최적 ${scPct}% · ${learnedFilterModel.trainedAt})`;
         const names = ['1.7개', '2.리그', '3.과대', '4.리+과', '5.동일과', '6.브리핑'];
         const summary = learnedFilterModel.stats.map((s, idx) =>
-          `${names[idx]}(<b>${s.weight.toFixed(2)}</b>:${s.hitRate.toFixed(0)}%/ROI ${s.roi.toFixed(0)}%)`
+          s.weight === 0
+            ? `<span style="color:#94a3b8;">${names[idx]}(OFF:${s.roi.toFixed(0)}%)</span>`
+            : `${names[idx]}(<b>${s.weight.toFixed(2)}</b>:${s.hitRate.toFixed(0)}%/ROI ${s.roi.toFixed(0)}%)`
         ).join(' · ');
         const ab = learnedFilterModel.ablation;
         const abLine = ab
-          ? `<br><span style="color:#0369a1; font-weight:800;">• 보정 검증: 1층 배당앙상블 ${ab.l1Hit.toFixed(1)}%(ROI ${ab.l1Roi.toFixed(1)}%) → 2층 폼·H2H 보정 ${ab.l2Hit.toFixed(1)}%(ROI ${ab.l2Roi.toFixed(1)}%)</span>`
+          ? `<br><span style="color:#0369a1; font-weight:800;">• EV≥100% 전체(${ab.evTrials}건): 적중 ${ab.evHit.toFixed(1)}% / ROI ${ab.evRoi.toFixed(1)}%</span>` +
+            `<br><span style="color:#059669; font-weight:800;">• 🔥 시너지 상승(${ab.synTrials}건): 적중 ${ab.synHit.toFixed(1)}% / ROI ${ab.synRoi.toFixed(1)}%</span>` +
+            ` <span style="color:#dc2626; font-weight:700;">| ⚠️ 충돌(${ab.conTrials}건): ${ab.conHit.toFixed(1)}% / ROI ${ab.conRoi.toFixed(1)}%</span>`
           : '';
         dtEl.innerHTML = summary + abLine;
         dtEl.style.display = 'block';
@@ -1354,7 +1369,7 @@
         container.innerHTML = html;
       }, 20);
     }
-javascript
+
     function updateBriefingRefPreview() {
       const el = document.getElementById('mBriefingRefPreview');
       if (!el) return;
@@ -2123,6 +2138,65 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
       }, titleSuffix);
     }
 
+    // ★ 기댓값(EV ≥ 100%) + 최소 확률 하한선(승패 40%↑, 무 26%↑) 기반 수익 픽 판별기
+    function pickBestEV(cur, hw, d, aw, hdw, hdd, hdl) {
+      const genCands = [
+        { cat: '일반', name: '홈승',   res: '승', prob: hw, odd: cur.h,  ev: cur.h * hw,  minProb: 40.0 },
+        { cat: '일반', name: '무승부', res: '무', prob: d,  odd: cur.d,  ev: cur.d * d,   minProb: 26.0 },
+        { cat: '일반', name: '원정승', res: '패', prob: aw, odd: cur.a,  ev: cur.a * aw,  minProb: 40.0 }
+      ];
+      const hdCands = [
+        { cat: '핸디', name: '핸승', res: '승', prob: hdw, odd: cur.hp, ev: cur.hp * hdw, minProb: 40.0 },
+        { cat: '핸디', name: '핸무', res: '무', prob: hdd, odd: cur.hd, ev: cur.hd * hdd, minProb: 26.0 },
+        { cat: '핸디', name: '핸패', res: '패', prob: hdl, odd: cur.ha, ev: cur.ha * hdl, minProb: 40.0 }
+      ];
+      const passFilter = c => c.odd > 0 && c.prob >= c.minProb && c.ev >= 100.0;
+      const passGen = genCands.filter(passFilter).sort((a, b) => b.ev - a.ev);
+      const passHd = hdCands.filter(passFilter).sort((a, b) => b.ev - a.ev);
+      return { bestGen: passGen[0] || null, bestHd: passHd[0] || null };
+    }
+
+    // ★ 시너지 게이팅 판별기: (B) 1층+2층 일치 상승(ΔP≥+1.5%p) vs (C) 1층≠2층 충돌 하락(ΔP≤-1.5%p)
+    function pickSynergyEV(cur, e1, e2) {
+      function evalSector(cat, items) {
+        const l1Max = Math.max(items[0].p1, items[1].p1, items[2].p1);
+        const l2Max = Math.max(items[0].p2, items[1].p2, items[2].p2);
+        const synList = [], conList = [];
+        items.forEach(it => {
+          if (it.odd <= 0) return;
+          const delta = it.p2 - it.p1;
+          const ev1 = it.odd * it.p1, ev2 = it.odd * it.p2;
+          const isL1Top = (it.p1 >= l1Max - 0.01);
+          const isL2Top = (it.p2 >= l2Max - 0.01);
+          const gapToL1 = l1Max - it.p1;
+
+          // 그룹 B: 1층 1위(또는 6%p 이내 박빙에서 2층 1위 돌파) + ΔP ≥ +1.5%p + 1층 EV ≥ 96% + 2층 EV ≥ 102%
+          if (it.p1 >= it.minProb && delta >= 1.5 && ev1 >= 96.0 && ev2 >= 102.0 && (isL1Top || (isL2Top && gapToL1 <= 6.0))) {
+            synList.push({ cat, name: it.name, res: it.res, odd: it.odd, p1: it.p1, p2: it.p2, delta, ev1, ev2 });
+          }
+          // 그룹 C: 1층 1위 + EV ≥ 100% 인데 2층에서 -1.5%p 이상 깎인 충돌 구간
+          if (it.p1 >= it.minProb && ev1 >= 100.0 && isL1Top && delta <= -1.5) {
+            conList.push({ cat, name: it.name, res: it.res, odd: it.odd, p1: it.p1, p2: it.p2, delta, ev1, ev2 });
+          }
+        });
+        synList.sort((a, b) => b.ev2 - a.ev2);
+        conList.sort((a, b) => a.delta - b.delta);
+        return { syn: synList[0] || null, con: conList[0] || null };
+      }
+
+      const gen = evalSector('일반', [
+        { name: '홈승',   res: '승', odd: cur.h, p1: e1.hw, p2: e2.hw, minProb: 40.0 },
+        { name: '무승부', res: '무', odd: cur.d, p1: e1.d,  p2: e2.d,  minProb: 26.0 },
+        { name: '원정승', res: '패', odd: cur.a, p1: e1.aw, p2: e2.aw, minProb: 40.0 }
+      ]);
+      const hd = evalSector('핸디', [
+        { name: '핸승', res: '승', odd: cur.hp, p1: e1.hdw, p2: e2.hdw, minProb: 40.0 },
+        { name: '핸무', res: '무', odd: cur.hd, p1: e1.hdd, p2: e2.hdd, minProb: 26.0 },
+        { name: '핸패', res: '패', odd: cur.ha, p1: e1.hdl, p2: e2.hdl, minProb: 40.0 }
+      ]);
+      return { synGen: gen.syn, synHd: hd.syn, conGen: gen.con, conHd: hd.con };
+    }
+
     // ★ 2층 보정 엔진: 최근 5전 폼(승률·득실·클린시트·연속무패) + 홈/원정 5전 + 시간가중 H2H(최근3전60%/4~5전30%/이전10%)
     function computeFormAndH2HAdjustment(cur, cutoffRow = Infinity) {
       const preIdx = buildBriefingPreIndex();
@@ -2133,7 +2207,7 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
         if (!arr || arr.length === 0) return { n: 0, formScore: 50, winRate: 0, avgGF: 0, avgGA: 0, csRate: 0, streak: 0, text: "기록 없음" };
         const sub = [];
         for (let i = arr.length - 1; i >= 0 && sub.length < limit; i--) {
-          if (arr[i].row < cutoffRow) sub.push(arr[i]); // 최신순 [0]=가장 최근
+          if (arr[i].row < cutoffRow) sub.push(arr[i]);
         }
         const n = sub.length;
         if (n === 0) return { n: 0, formScore: 50, winRate: 0, avgGF: 0, avgGA: 0, csRate: 0, streak: 0, text: "기록 없음" };
@@ -2160,34 +2234,22 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
         return { n, w, d, l, formScore, winRate, avgGF, avgGA, csRate, streak, text: `${w}승${d}무${l}패 (${scText}, ${streak}무패)` };
       }
 
-      const hRec = calcTeamForm(preIdx.teamAll[hKey], 5);
-      const aRec = calcTeamForm(preIdx.teamAll[aKey], 5);
-      const hHom = calcTeamForm(preIdx.teamHome[hKey], 5);
-      const aAwa = calcTeamForm(preIdx.teamAway[aKey], 5);
+      const hRec = calcTeamForm(preIdx.teamAll[hKey], 5), aRec = calcTeamForm(preIdx.teamAll[aKey], 5);
+      const hHom = calcTeamForm(preIdx.teamHome[hKey], 5), aAwa = calcTeamForm(preIdx.teamAway[aKey], 5);
 
-      const formDelta = (hRec.n >= 3 && aRec.n >= 3)
-        ? clamp(((hRec.formScore - aRec.formScore) / 100) * 10.0, -6.0, 6.0)
-        : 0;
-      const haDelta = (hHom.n >= 3 && aAwa.n >= 3)
-        ? clamp(((hHom.formScore - aAwa.formScore) / 100) * 4.5, -2.5, 2.5)
-        : 0;
+      const formDelta = (hRec.n >= 3 && aRec.n >= 3) ? clamp(((hRec.formScore - aRec.formScore) / 100) * 10.0, -6.0, 6.0) : 0;
+      const haDelta = (hHom.n >= 3 && aAwa.n >= 3) ? clamp(((hHom.formScore - aAwa.formScore) / 100) * 4.5, -2.5, 2.5) : 0;
 
-      // 시간가중 상대전적 (최근 3전 60% / 4~5전 30% / 6전 이상 10%)
       let h2hCount = 0, h2hEdge = 0, h2hDrawRate = 0, h2hText = "맞대결 없음";
       if (hKey && aKey) {
         const pairKey = hKey < aKey ? `${hKey}|${aKey}` : `${aKey}|${hKey}`;
         const arr = preIdx.h2hMap[pairKey] || [];
         const h2hSub = [];
-        for (let i = arr.length - 1; i >= 0; i--) {
-          if (arr[i].row < cutoffRow) h2hSub.push(arr[i]);
-        }
+        for (let i = arr.length - 1; i >= 0; i--) { if (arr[i].row < cutoffRow) h2hSub.push(arr[i]); }
         h2hCount = h2hSub.length;
         if (h2hCount > 0) {
-          const n1 = Math.min(3, h2hCount);
-          const n2 = Math.max(0, Math.min(2, h2hCount - 3));
-          const n3 = Math.max(0, h2hCount - 5);
+          const n1 = Math.min(3, h2hCount), n2 = Math.max(0, Math.min(2, h2hCount - 3)), n3 = Math.max(0, h2hCount - 5);
           let wSum = 0, dSum = 0, lSum = 0, rawW = 0, rawD = 0, rawL = 0;
-
           for (let i = 0; i < h2hCount; i++) {
             const g = h2hSub[i];
             const hRes = (g.ih === hKey) ? g.k : (g.k === "패" ? "승" : g.k === "승" ? "패" : "무");
@@ -2196,10 +2258,7 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
             if (hRes === "승") wSum += wgt; else if (hRes === "무") dSum += wgt; else lSum += wgt;
           }
           const totW = wSum + dSum + lSum;
-          if (totW > 0) {
-            h2hEdge = (wSum - lSum) / totW;
-            h2hDrawRate = dSum / totW;
-          }
+          if (totW > 0) { h2hEdge = (wSum - lSum) / totW; h2hDrawRate = dSum / totW; }
           h2hText = `${h2hCount}전 (${rawW}승${rawD}무${rawL}패, 가중우세 ${(h2hEdge * 100).toFixed(0)}%)`;
         }
       }
@@ -2209,27 +2268,27 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
       const drawDelta = (h2hCount >= 3 && h2hDrawRate >= 0.45) ? 2.0 : 0;
       const totalShift = clamp(formDelta + haDelta + h2hDelta, -9.0, 9.0);
 
-      function apply(eHW, eD, eAW, eHDW, eHDD, eHDL) {
-        let aHW = Math.max(3.0, eHW + totalShift);
-        let aAW = Math.max(3.0, eAW - totalShift);
-        let aD  = Math.max(3.0, eD + drawDelta - Math.abs(totalShift) * 0.10);
+      function apply(eHW, eD, eAW, eHDW, eHDD, eHDL, scale = 1.0) {
+        if (scale <= 0) return { hw: eHW, d: eD, aw: eAW, hdw: eHDW, hdd: eHDD, hdl: eHDL, appliedShift: 0, appliedDraw: 0 };
+        const sShift = totalShift * scale, sDraw = drawDelta * scale;
+        let aHW = Math.max(3.0, eHW + sShift), aAW = Math.max(3.0, eAW - sShift);
+        let aD  = Math.max(3.0, eD + sDraw - Math.abs(sShift) * 0.10);
         const gSum = aHW + aD + aAW;
         aHW = (aHW / gSum) * 100; aD = (aD / gSum) * 100; aAW = (aAW / gSum) * 100;
 
-        const hdShift = totalShift * 0.85;
-        let aHDW = Math.max(3.0, eHDW + hdShift);
-        let aHDL = Math.max(3.0, eHDL - hdShift);
+        const hdShift = sShift * 0.85;
+        let aHDW = Math.max(3.0, eHDW + hdShift), aHDL = Math.max(3.0, eHDL - hdShift);
         let aHDD = Math.max(3.0, eHDD - Math.abs(hdShift) * 0.10);
         const hSum = aHDW + aHDD + aHDL;
         aHDW = (aHDW / hSum) * 100; aHDD = (aHDD / hSum) * 100; aHDL = (aHDL / hSum) * 100;
 
-        return { hw: aHW, d: aD, aw: aAW, hdw: aHDW, hdd: aHDD, hdl: aHDL };
+        return { hw: aHW, d: aD, aw: aAW, hdw: aHDW, hdd: aHDD, hdl: aHDL, appliedShift: sShift, appliedDraw: sDraw };
       }
 
       return { hRec, aRec, hHom, aAwa, h2hText, formDelta, haDelta, h2hDelta, drawDelta, totalShift, apply };
     }
 
-    // ★ 최근 200경기 2-Pass 시점 분리 학습 (Pass1: 필터별 가중치 학습 / Pass2: 1층 vs 2층 보정 ROI 검증)
+    // ★ 해시 버킷 초고속 500~2,000경기 학습 + 시너지 상승(그룹B) vs 충돌 하락(그룹C) 검증
     function startWeightTraining(refreshWinId = null) {
       if (isTrainingWeights) return;
       if (!pastDB || pastDB.length < 50) {
@@ -2241,33 +2300,64 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
       const stEl = document.getElementById('weightStatusText');
       if (btn) btn.disabled = true;
 
+      const sizeEl = document.getElementById('trainSampleSize');
+      const desiredSize = sizeEl ? (parseInt(sizeEl.value, 10) || 1500) : 1500;
+
       const validItems = [];
       for (let i = 0; i < pastDB.length; i++) {
         const item = getPastItem(pastDB[i], i);
         if (!item.k || !item.s) continue;
         validItems.push({ item, dbIdx: i });
       }
-      const sampleCount = Math.min(200, Math.max(30, Math.floor(validItems.length * 0.3)));
+      const sampleCount = Math.min(desiredSize, Math.max(30, Math.floor(validItems.length * 0.7)));
       const targetSlice = validItems.slice(-sampleCount);
       const perf = Array.from({ length: 6 }, () => ({ trials: 0, hits: 0, sumOdds: 0 }));
       const targetsCache = [];
 
-      const prepared = validItems.map(v => {
-        const m = getMatchMetrics(v.item, false);
-        const br = computeBriefingForPastItem(v.item, v.dbIdx, false);
-        return {
-          item: v.item, row: v.item.row, lgLower: v.item.l.toLowerCase(),
-          rDiffStr: m ? formatPlainDiff(m.diff, 1) : null,
-          rDiffNum: m ? parseFloat(formatPlainDiff(m.diff, 1)) : null, br
-        };
-      });
+      const by7Key = {};
+      const byBrKey = {};
+      const prepared = [];
+      let prepCursor = 0;
+      const prepChunkSize = 1800;
 
-      let cursor = 0;
-      const chunkSize = 15;
+      // Stage 1: 비동기 DB 인덱싱 (해시 버킷 구축)
+      function prepareChunk() {
+        const end = Math.min(prepCursor + prepChunkSize, validItems.length);
+        for (let i = prepCursor; i < end; i++) {
+          const v = validItems[i], it = v.item;
+          const m = getMatchMetrics(it, false);
+          const br = computeBriefingForPastItem(it, v.dbIdx, false);
+          const rec = {
+            item: it, row: it.row, lgLower: it.l.toLowerCase(),
+            rDiffStr: m ? formatPlainDiff(m.diff, 1) : null,
+            rDiffNum: m ? parseFloat(formatPlainDiff(m.diff, 1)) : null, br
+          };
+          prepared.push(rec);
 
-      function processChunk() {
-        const end = Math.min(cursor + chunkSize, targetSlice.length);
-        for (let tIdx = cursor; tIdx < end; tIdx++) {
+          const k7 = `${it.w}|${it.x}|${it.y}|${it.z}|${it.colL}|${it.o}|${it.colT}`;
+          if (!by7Key[k7]) by7Key[k7] = [];
+          by7Key[k7].push(rec);
+
+          if (br) {
+            const kBr = `${br.bestPickType}|${br.agreeTier}|${br.secondPickType}|${br.drawAlertType}|${br.agreePtsKey}|${br.reasonSig}`;
+            if (!byBrKey[kBr]) byBrKey[kBr] = [];
+            byBrKey[kBr].push(rec);
+          }
+        }
+        prepCursor = end;
+        const pctPrep = Math.round((prepCursor / validItems.length) * 100);
+        if (stEl) stEl.innerText = `⏳ DB 해시 인덱싱 중... ${pctPrep}%`;
+        if (prepCursor < validItems.length) setTimeout(prepareChunk, 8);
+        else setTimeout(processTargetChunk, 8);
+      }
+
+      let tCursor = 0;
+      const targetChunkSize = 100;
+
+      // Stage 2: 해시 버킷 기반 시점 분리 초고속 백테스트
+      function processTargetChunk() {
+        const end = Math.min(tCursor + targetChunkSize, targetSlice.length);
+        for (let tIdx = tCursor; tIdx < end; tIdx++) {
           const cur = targetSlice[tIdx].item, curDbIdx = targetSlice[tIdx].dbIdx;
           const curM = getMatchMetrics(cur, false), curBr = computeBriefingForPastItem(cur, curDbIdx, false);
           const fltW = cur.w || "", fltX = cur.x || "", fltY = cur.y || "", fltZ = cur.z || "";
@@ -2285,25 +2375,31 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
             if (it.s === "승") o.hdw++; else if (it.s === "무") o.hdd++; else if (it.s === "패") o.hdl++;
           };
 
-          for (let j = 0; j < prepared.length; j++) {
-            const p = prepared[j];
+          const canHash7 = Boolean(fltW && fltX && fltY && fltZ && fltL && fltO && fltT);
+          const bucket7 = canHash7 ? (by7Key[`${fltW}|${fltX}|${fltY}|${fltZ}|${fltL}|${fltO}|${fltT}`] || []) : prepared;
+          for (let j = 0; j < bucket7.length; j++) {
+            const p = bucket7[j];
             if (p.row >= cur.row) break;
             const it = p.item;
-            if ((!fltW || it.w === fltW) && (!fltX || it.x === fltX) && (!fltY || it.y === fltY) && (!fltZ || it.z === fltZ) &&
-                (!fltL || it.colL === fltL) && (!fltO || it.o === fltO) && (!fltT || it.colT === fltT)) {
-              addS(0, it);
-              const sameLg = (!curLgLower || p.lgLower.includes(curLgLower));
-              if (sameLg) addS(1, it);
-              if (hasDiff && p.rDiffNum !== null) {
-                if (p.rDiffNum >= minD && p.rDiffNum <= maxD) { addS(2, it); if (sameLg) addS(3, it); }
-                if (sameLg && p.rDiffStr === exactD) addS(4, it);
-              }
+            if (!canHash7) {
+              if (!((!fltW || it.w === fltW) && (!fltX || it.x === fltX) && (!fltY || it.y === fltY) && (!fltZ || it.z === fltZ) &&
+                  (!fltL || it.colL === fltL) && (!fltO || it.o === fltO) && (!fltT || it.colT === fltT))) continue;
             }
-            if (curBr && p.br && p.br.bestPickType === curBr.bestPickType && p.br.agreeTier === curBr.agreeTier &&
-                p.br.secondPickType === curBr.secondPickType && p.br.drawAlertType === curBr.drawAlertType &&
-                p.br.agreePtsKey === curBr.agreePtsKey && p.br.reasonSig === curBr.reasonSig &&
-                Math.abs(p.br.finalConfNum - curBr.finalConfNum) <= 3.0) {
-              addS(5, it);
+            addS(0, it);
+            const sameLg = (!curLgLower || p.lgLower.includes(curLgLower));
+            if (sameLg) addS(1, it);
+            if (hasDiff && p.rDiffNum !== null) {
+              if (p.rDiffNum >= minD && p.rDiffNum <= maxD) { addS(2, it); if (sameLg) addS(3, it); }
+              if (sameLg && p.rDiffStr === exactD) addS(4, it);
+            }
+          }
+
+          if (curBr) {
+            const bucketBr = byBrKey[`${curBr.bestPickType}|${curBr.agreeTier}|${curBr.secondPickType}|${curBr.drawAlertType}|${curBr.agreePtsKey}|${curBr.reasonSig}`] || [];
+            for (let j = 0; j < bucketBr.length; j++) {
+              const p = bucketBr[j];
+              if (p.row >= cur.row) break;
+              if (Math.abs(p.br.finalConfNum - curBr.finalConfNum) <= 3.0) addS(5, p.item);
             }
           }
 
@@ -2324,96 +2420,139 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
           }
         }
 
-        cursor = end;
-        const pctDone = Math.round((cursor / targetSlice.length) * 100);
-        if (stEl) stEl.innerText = `⏳ 가중치 & 폼보정 학습 중... ${cursor}/${targetSlice.length} (${pctDone}%)`;
+        tCursor = end;
+        const pctDone = Math.round((tCursor / targetSlice.length) * 100);
+        if (stEl) stEl.innerText = `⏳ ${targetSlice.length}경기 검증 중... ${tCursor}/${targetSlice.length} (${pctDone}%)`;
 
-        if (cursor < targetSlice.length) {
-          setTimeout(processChunk, 10);
+        if (tCursor < targetSlice.length) {
+          setTimeout(processTargetChunk, 8);
         } else {
-          const statsOut = perf.map(p => {
-            const hitRate = p.trials > 0 ? (p.hits / p.trials) * 100 : 45.0;
-            const roi = p.trials > 0 ? (p.sumOdds / p.trials) * 100 : 90.0;
-            const effRoi = (roi * p.trials + 90.0 * 15) / (p.trials + 15);
-            const effHit = (hitRate * p.trials + 45.0 * 15) / (p.trials + 15);
-            const rawScore = (effRoi - 70.0) * 0.7 + (effHit - 30.0) * 0.5;
-            const weight = Math.max(0.15, Math.min(3.0, rawScore / 20.0));
-            return { trials: p.trials, hitRate, roi, weight };
-          });
-          const learnedWeights = statsOut.map(x => x.weight);
-
-          // Pass 2: 1층(배당 앙상블만) vs 2층(폼+홈원정+H2H 보정 후) 성과 비교 검증
-          let l1Trials = 0, l1Hits = 0, l1Odds = 0, l2Trials = 0, l2Hits = 0, l2Odds = 0;
-          for (let idx = 0; idx < targetsCache.length; idx++) {
-            const { cur, s } = targetsCache[idx];
-            let wSum = 0, eHW = 0, eD = 0, eAW = 0, eHDW = 0, eHDD = 0, eHDL = 0;
-            for (let k = 0; k < 6; k++) {
-              const sk = s[k];
-              if (sk.tot === 0) continue;
-              const trust = sk.tot < 3 ? (sk.tot / 20.0) * 0.25 : Math.min(1.0, sk.tot / 20.0);
-              const fw = learnedWeights[k] * trust;
-              wSum += fw;
-              eHW += fw * ((sk.hw / sk.tot) * 100); eD += fw * ((sk.d / sk.tot) * 100); eAW += fw * ((sk.aw / sk.tot) * 100);
-              eHDW += fw * ((sk.hdw / sk.tot) * 100); eHDD += fw * ((sk.hdd / sk.tot) * 100); eHDL += fw * ((sk.hdl / sk.tot) * 100);
-            }
-            if (wSum <= 0) continue;
-            eHW /= wSum; eD /= wSum; eAW /= wSum; eHDW /= wSum; eHDD /= wSum; eHDL /= wSum;
-
-            const scorePick = (hw, d, aw, hdw, hdd, hdl, isL2) => {
-              let gP = "승", gO = cur.h;
-              if (d > hw && d >= aw) { gP = "무"; gO = cur.d; } else if (aw > hw && aw >= d) { gP = "패"; gO = cur.a; }
-              let hP = "승", hO = cur.hp;
-              if (hdd > hdw && hdd >= hdl) { hP = "무"; hO = cur.hd; } else if (hdl > hdw && hdl >= hdd) { hP = "패"; hO = cur.ha; }
-              if (!isL2) {
-                l1Trials += 2;
-                if (cur.k === gP) { l1Hits++; l1Odds += gO; }
-                if (cur.s === hP) { l1Hits++; l1Odds += hO; }
-              } else {
-                l2Trials += 2;
-                if (cur.k === gP) { l2Hits++; l2Odds += gO; }
-                if (cur.s === hP) { l2Hits++; l2Odds += hO; }
-              }
-            };
-            scorePick(eHW, eD, eAW, eHDW, eHDD, eHDL, false);
-            const adj = computeFormAndH2HAdjustment(cur, cur.row);
-            const l2 = adj.apply(eHW, eD, eAW, eHDW, eHDD, eHDL);
-            scorePick(l2.hw, l2.d, l2.aw, l2.hdw, l2.hdd, l2.hdl, true);
-          }
-
-          const ablation = {
-            l1Hit: l1Trials > 0 ? (l1Hits / l1Trials) * 100 : 0,
-            l1Roi: l1Trials > 0 ? (l1Odds / l1Trials) * 100 : 0,
-            l2Hit: l2Trials > 0 ? (l2Hits / l2Trials) * 100 : 0,
-            l2Roi: l2Trials > 0 ? (l2Odds / l2Trials) * 100 : 0
-          };
-
-          const now = new Date();
-          const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          learnedFilterModel = { sampleSize: targetSlice.length, trainedAt: timeStr, weights: learnedWeights, stats: statsOut, ablation };
-          try { localStorage.setItem(WEIGHT_STORAGE_KEY, JSON.stringify(learnedFilterModel)); } catch (e) {}
-
-          isTrainingWeights = false;
-          if (btn) btn.disabled = false;
-          updateWeightStatusUI();
-
-          if (refreshWinId && windowMatchContext[refreshWinId]) {
-            const ctx = windowMatchContext[refreshWinId];
-            const sixRes = computeSixFilterSummary(ctx.cur, ctx.rawStats, ctx.briefing, ctx.rawStats.cutoffRow || Infinity);
-            ctx.sixSummaryText = sixRes.fullText;
-            const contentEl = document.getElementById(`sixContent_${refreshWinId}`);
-            if (contentEl) contentEl.innerHTML = sixRes.html;
-          }
-          alert(
-            `최근 ${targetSlice.length}경기 가중치 & 2층 보정 검증 완료!\n` +
-            `• 1층 배당 앙상블: 적중 ${ablation.l1Hit.toFixed(1)}% / ROI ${ablation.l1Roi.toFixed(1)}%\n` +
-            `• 2층 폼·H2H 보정: 적중 ${ablation.l2Hit.toFixed(1)}% / ROI ${ablation.l2Roi.toFixed(1)}%`
-          );
+          finalizeTraining();
         }
       }
-      setTimeout(processChunk, 15);
+
+      // Stage 3: 가중치 산출 + 최적 강도 선택 + 3그룹(EV전체 vs 시너지상승 vs 충돌하락) 검증
+      function finalizeTraining() {
+        const statsOut = perf.map(p => {
+          const hitRate = p.trials > 0 ? (p.hits / p.trials) * 100 : 45.0;
+          const roi = p.trials > 0 ? (p.sumOdds / p.trials) * 100 : 90.0;
+          if (p.trials >= 10 && (roi < 85.0 || (hitRate < 42.0 && roi < 88.0))) {
+            return { trials: p.trials, hitRate, roi, weight: 0 };
+          }
+          const effRoi = (roi * p.trials + 90.0 * 15) / (p.trials + 15);
+          const effHit = (hitRate * p.trials + 45.0 * 15) / (p.trials + 15);
+          const baseScore = Math.max(0, (effRoi - 80.0) * 0.8 + (effHit - 38.0) * 0.4);
+          const weight = Math.max(0.20, Math.min(3.5, Math.pow(baseScore / 14.0, 2)));
+          return { trials: p.trials, hitRate, roi, weight };
+        });
+        let learnedWeights = statsOut.map(x => x.weight);
+        if (learnedWeights.every(w => w === 0)) {
+          learnedWeights = DEFAULT_FILTER_WEIGHTS.slice();
+          statsOut.forEach((s, idx) => s.weight = learnedWeights[idx]);
+        }
+
+        const preEns = [];
+        for (let idx = 0; idx < targetsCache.length; idx++) {
+          const { cur, s } = targetsCache[idx];
+          let wSum = 0, eHW = 0, eD = 0, eAW = 0, eHDW = 0, eHDD = 0, eHDL = 0, activeFilters = 0;
+          for (let k = 0; k < 6; k++) {
+            const sk = s[k];
+            if (sk.tot === 0 || learnedWeights[k] === 0) continue;
+            if (sk.tot >= 3) activeFilters++;
+            const trust = sk.tot < 3 ? (sk.tot / 20.0) * 0.25 : Math.min(1.0, sk.tot / 20.0);
+            const fw = learnedWeights[k] * trust;
+            wSum += fw;
+            eHW += fw * ((sk.hw / sk.tot) * 100); eD += fw * ((sk.d / sk.tot) * 100); eAW += fw * ((sk.aw / sk.tot) * 100);
+            eHDW += fw * ((sk.hdw / sk.tot) * 100); eHDD += fw * ((sk.hdd / sk.tot) * 100); eHDL += fw * ((sk.hdl / sk.tot) * 100);
+          }
+          if (wSum <= 0) continue;
+          eHW /= wSum; eD /= wSum; eAW /= wSum; eHDW /= wSum; eHDD /= wSum; eHDL /= wSum;
+          const adj = computeFormAndH2HAdjustment(cur, cur.row);
+          const hasCore = (s[1].tot >= 3 || s[2].tot >= 3 || s[5].tot >= 3);
+          preEns.push({ cur, eHW, eD, eAW, eHDW, eHDD, eHDL, adj, activeFilters, hasCore });
+        }
+
+        const testScales = [0.0, 0.25, 0.50, 1.0];
+        const scaleResults = testScales.map(sc => {
+          let trials = 0, hits = 0, odds = 0;
+          for (let i = 0; i < preEns.length; i++) {
+            const pe = preEns[i];
+            const l2 = pe.adj.apply(pe.eHW, pe.eD, pe.eAW, pe.eHDW, pe.eHDD, pe.eHDL, sc);
+            let gP = "승", gO = pe.cur.h;
+            if (l2.d > l2.hw && l2.d >= l2.aw) { gP = "무"; gO = pe.cur.d; } else if (l2.aw > l2.hw && l2.aw >= l2.d) { gP = "패"; gO = pe.cur.a; }
+            let hP = "승", hO = pe.cur.hp;
+            if (l2.hdd > l2.hdw && l2.hdd >= l2.hdl) { hP = "무"; hO = pe.cur.hd; } else if (l2.hdl > l2.hdw && l2.hdl >= l2.hdd) { hP = "패"; hO = pe.cur.ha; }
+            trials += 2;
+            if (pe.cur.k === gP) { hits++; odds += gO; }
+            if (pe.cur.s === hP) { hits++; odds += hO; }
+          }
+          return { scale: sc, hitRate: trials > 0 ? (hits / trials) * 100 : 0, roi: trials > 0 ? (odds / trials) * 100 : 0 };
+        });
+
+        const l1Res = scaleResults[0];
+        let bestScaleObj = scaleResults[0];
+        for (let i = 1; i < scaleResults.length; i++) { if (scaleResults[i].roi > bestScaleObj.roi) bestScaleObj = scaleResults[i]; }
+        const bestScale = bestScaleObj.scale;
+
+        // 3그룹 비교: (A) EV≥100% 전체 vs (B) 🔥 시너지 상승 vs (C) ⚠️ 충돌 하락
+        let evTrials = 0, evHits = 0, evOdds = 0;
+        let synTrials = 0, synHits = 0, synOdds = 0;
+        let conTrials = 0, conHits = 0, conOdds = 0;
+
+        for (let i = 0; i < preEns.length; i++) {
+          const pe = preEns[i];
+          if (!pe.hasCore || pe.activeFilters < 2) continue;
+          const e1 = { hw: pe.eHW, d: pe.eD, aw: pe.eAW, hdw: pe.eHDW, hdd: pe.eHDD, hdl: pe.eHDL };
+          const fin = pe.adj.apply(pe.eHW, pe.eD, pe.eAW, pe.eHDW, pe.eHDD, pe.eHDL, bestScale);
+          const synLayer = pe.adj.apply(pe.eHW, pe.eD, pe.eAW, pe.eHDW, pe.eHDD, pe.eHDL, 0.60);
+
+          const evRes = pickBestEV(pe.cur, fin.hw, fin.d, fin.aw, fin.hdw, fin.hdd, fin.hdl);
+          if (evRes.bestGen) { evTrials++; if (pe.cur.k === evRes.bestGen.res) { evHits++; evOdds += evRes.bestGen.odd; } }
+          if (evRes.bestHd) { evTrials++; if (pe.cur.s === evRes.bestHd.res) { evHits++; evOdds += evRes.bestHd.odd; } }
+
+          const synRes = pickSynergyEV(pe.cur, e1, synLayer);
+          if (synRes.synGen) { synTrials++; if (pe.cur.k === synRes.synGen.res) { synHits++; synOdds += synRes.synGen.odd; } }
+          if (synRes.synHd) { synTrials++; if (pe.cur.s === synRes.synHd.res) { synHits++; synOdds += synRes.synHd.odd; } }
+          if (synRes.conGen) { conTrials++; if (pe.cur.k === synRes.conGen.res) { conHits++; conOdds += synRes.conGen.odd; } }
+          if (synRes.conHd) { conTrials++; if (pe.cur.s === synRes.conHd.res) { conHits++; conOdds += synRes.conHd.odd; } }
+        }
+
+        const ablation = {
+          l1Hit: l1Res.hitRate, l1Roi: l1Res.roi, l2Hit: bestScaleObj.hitRate, l2Roi: bestScaleObj.roi,
+          evTrials, evHit: evTrials > 0 ? (evHits / evTrials) * 100 : 0, evRoi: evTrials > 0 ? (evOdds / evTrials) * 100 : 0,
+          synTrials, synHit: synTrials > 0 ? (synHits / synTrials) * 100 : 0, synRoi: synTrials > 0 ? (synOdds / synTrials) * 100 : 0,
+          conTrials, conHit: conTrials > 0 ? (conHits / conTrials) * 100 : 0, conRoi: conTrials > 0 ? (conOdds / conTrials) * 100 : 0
+        };
+
+        const now = new Date();
+        const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        learnedFilterModel = { sampleSize: targetSlice.length, trainedAt: timeStr, weights: learnedWeights, stats: statsOut, bestLayer2Scale: bestScale, ablation };
+        try { localStorage.setItem(WEIGHT_STORAGE_KEY, JSON.stringify(learnedFilterModel)); } catch (e) {}
+
+        isTrainingWeights = false;
+        if (btn) btn.disabled = false;
+        updateWeightStatusUI();
+
+        if (refreshWinId && windowMatchContext[refreshWinId]) {
+          const ctx = windowMatchContext[refreshWinId];
+          const sixRes = computeSixFilterSummary(ctx.cur, ctx.rawStats, ctx.briefing, ctx.rawStats.cutoffRow || Infinity);
+          ctx.sixSummaryText = sixRes.fullText;
+          const contentEl = document.getElementById(`sixContent_${refreshWinId}`);
+          if (contentEl) contentEl.innerHTML = sixRes.html;
+        }
+        alert(
+          `최근 ${targetSlice.length}경기 앙상블 & 시너지 검증 완료!\n` +
+          `• 전경기 1층: 적중 ${ablation.l1Hit.toFixed(1)}% / ROI ${ablation.l1Roi.toFixed(1)}%\n` +
+          `• 💎 EV≥100% 전체(${ablation.evTrials}건): 적중 ${ablation.evHit.toFixed(1)}% / ROI ${ablation.evRoi.toFixed(1)}%\n` +
+          `• 🔥 시너지 상승(${ablation.synTrials}건): 적중 ${ablation.synHit.toFixed(1)}% / ROI ${ablation.synRoi.toFixed(1)}%\n` +
+          `• ⚠️ 충돌 하락(${ablation.conTrials}건): 적중 ${ablation.conHit.toFixed(1)}% / ROI ${ablation.conRoi.toFixed(1)}%`
+        );
+      }
+
+      setTimeout(prepareChunk, 10);
     }
 
-    // ★ 6대 정밀필터 개별 + 1층(가중치 앙상블) + 2층(최근 5전 폼·홈원정·시간가중 H2H 보정)
+    // ★ 6대 정밀필터 개별 + 1층(노이즈컷) + 2층(폼·H2H) + EV≥100% + 🔥 시너지 상승 게이트
     function computeSixFilterSummary(cur, stats, briefingRes, cutoffRow = Infinity) {
       const fltW = cur.w || "", fltX = cur.x || "", fltY = cur.y || "", fltZ = cur.z || "";
       const fltL = (cur.colL === "정" || cur.colL === "역") ? cur.colL : (cur.h <= cur.a ? "정" : "역");
@@ -2441,8 +2580,7 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
 
       for (let i = 0; i < pastDB.length; i++) {
         const item = getPastItem(pastDB[i], i);
-        if (!item.k || !item.s) continue;
-        if (item.row >= cutoffRow) continue;
+        if (!item.k || !item.s || item.row >= cutoffRow) continue;
         if (isTotoMode && !item.isToto) continue;
 
         if ((!fltW || item.w === fltW) && (!fltX || item.x === fltX) && (!fltY || item.y === fltY) && (!fltZ || item.z === fltZ) &&
@@ -2471,7 +2609,7 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
 
       const baseWeights = learnedFilterModel ? learnedFilterModel.weights : DEFAULT_FILTER_WEIGHTS;
       const finalWeights = slots.map((s, idx) => {
-        if (s.total === 0) return 0;
+        if (s.total === 0 || baseWeights[idx] === 0) return 0;
         const sampleTrust = s.total < 3 ? (s.total / 20.0) * 0.25 : Math.min(1.0, s.total / 20.0);
         return baseWeights[idx] * sampleTrust;
       });
@@ -2485,23 +2623,25 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
       slots.forEach((s, idx) => {
         sum.total += s.total; sum.hw += s.hw; sum.d += s.d; sum.aw += s.aw;
         sum.hdw += s.hdw; sum.hdd += s.hdd; sum.hdl += s.hdl;
+        const isOff = (baseWeights[idx] === 0);
         const sharePct = totalWeightSum > 0 ? ((finalWeights[idx] / totalWeightSum) * 100).toFixed(1) : "0.0";
+        const shareLabel = isOff ? `<span style="color:#94a3b8;">(OFF:저성과 제외)</span>` : `<span style="color:#7c3aed;">(비중 ${sharePct}%)</span>`;
 
         if (s.total > 0) {
           const pHW = (s.hw / s.total) * 100, pD = (s.d / s.total) * 100, pAW = (s.aw / s.total) * 100;
           const pHDW = (s.hdw / s.total) * 100, pHDD = (s.hdd / s.total) * 100, pHDL = (s.hdl / s.total) * 100;
-          if (totalWeightSum > 0) {
+          if (totalWeightSum > 0 && finalWeights[idx] > 0) {
             ens.hw += finalWeights[idx] * pHW; ens.d += finalWeights[idx] * pD; ens.aw += finalWeights[idx] * pAW;
             ens.hdw += finalWeights[idx] * pHDW; ens.hdd += finalWeights[idx] * pHDD; ens.hdl += finalWeights[idx] * pHDL;
           }
           const genStr = `승 ${s.hw}(${pHW.toFixed(1)}%) · 무 ${s.d}(${pD.toFixed(1)}%) · 패 ${s.aw}(${pAW.toFixed(1)}%)`;
           const hdStr = `핸승 ${s.hdw}(${pHDW.toFixed(1)}%) · 핸무 ${s.hdd}(${pHDD.toFixed(1)}%) · 핸패 ${s.hdl}(${pHDL.toFixed(1)}%)`;
           rowsHtml += `
-            <div class="six-row-item">
-              <div class="six-row-head"><span>${s.name}</span><span>${s.total}건 <span style="color:#7c3aed;">(비중 ${sharePct}%)</span></span></div>
+            <div class="six-row-item" style="${isOff ? 'opacity:0.62;' : ''}">
+              <div class="six-row-head"><span>${s.name}</span><span>${s.total}건 ${shareLabel}</span></div>
               <div class="six-row-vals">일반: ${genStr}<br>핸디: ${hdStr}</div>
             </div>`;
-          textLines.push(`${s.name} (${s.total}건, 비중 ${sharePct}%): 일반[${genStr}] | 핸디[${hdStr}]`);
+          textLines.push(`${s.name} (${s.total}건, ${isOff ? 'OFF' : `비중 ${sharePct}%`}): 일반[${genStr}] | 핸디[${hdStr}]`);
         } else {
           rowsHtml += `
             <div class="six-row-item">
@@ -2516,10 +2656,12 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
       if (totalWeightSum > 0) {
         const eHW = ens.hw / totalWeightSum, eD = ens.d / totalWeightSum, eAW = ens.aw / totalWeightSum;
         const eHDW = ens.hdw / totalWeightSum, eHDD = ens.hdd / totalWeightSum, eHDL = ens.hdl / totalWeightSum;
+        const e1 = { hw: eHW, d: eD, aw: eAW, hdw: eHDW, hdd: eHDD, hdl: eHDL };
 
-        // ★ 2층 보정 적용 (최근 5전 폼 + 홈/원정 5전 + 시간가중 H2H)
+        const activeScale = learnedFilterModel ? learnedFilterModel.bestLayer2Scale : 0.25;
         const adj = computeFormAndH2HAdjustment(cur, cutoffRow);
-        const f = adj.apply(eHW, eD, eAW, eHDW, eHDD, eHDL);
+        const f = adj.apply(eHW, eD, eAW, eHDW, eHDD, eHDL, activeScale);
+        const synLayer = adj.apply(eHW, eD, eAW, eHDW, eHDD, eHDL, 0.60);
 
         const pickBest = (hw, d, aw, hdw, hdd, hdl) => {
           let bg = "승(홈승)";
@@ -2532,6 +2674,11 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
         };
         const b1 = pickBest(eHW, eD, eAW, eHDW, eHDD, eHDL);
         const b2 = pickBest(f.hw, f.d, f.aw, f.hdw, f.hdd, f.hdl);
+        const evRes = pickBestEV(cur, f.hw, f.d, f.aw, f.hdw, f.hdd, f.hdl);
+        const synRes = pickSynergyEV(cur, e1, synLayer);
+
+        const isThinSample = (sum.total < 15) || ((slots[1].total + slots[2].total + slots[5].total) < 5);
+        const thinWarnHtml = isThinSample ? `<div style="color:#dc2626; font-weight:900; margin-bottom:3px;">⚠️ 소표본 주의 (핵심 필터 표본 부족 — EV 착시 주의)</div>` : '';
 
         const ensGenStr = `승 ${eHW.toFixed(1)}% | 무 ${eD.toFixed(1)}% | 패 ${eAW.toFixed(1)}%`;
         const ensHdStr = `핸승 ${eHDW.toFixed(1)}% | 핸무 ${eHDD.toFixed(1)}% | 핸패 ${eHDL.toFixed(1)}%`;
@@ -2539,10 +2686,32 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
         const finHdStr = `핸승 ${f.hdw.toFixed(1)}% | 핸무 ${f.hdd.toFixed(1)}% | 핸패 ${f.hdl.toFixed(1)}%`;
         const rawGenStr = `승 ${pct(sum.hw, sum.total)}% / 무 ${pct(sum.d, sum.total)}% / 패 ${pct(sum.aw, sum.total)}%`;
         const rawHdStr = `핸승 ${pct(sum.hdw, sum.total)}% / 핸무 ${pct(sum.hdd, sum.total)}% / 핸패 ${pct(sum.hdl, sum.total)}%`;
-        const modeTag = learnedFilterModel ? `최근 ${learnedFilterModel.sampleSize}경기 성과+표본감쇠` : `기본 정밀도+표본감쇠`;
+        const modeTag = learnedFilterModel ? `최근 ${learnedFilterModel.sampleSize}경기 학습` : `기본 가중치`;
 
-        const shiftDir = adj.totalShift > 0.3 ? `홈 우세 (+${adj.totalShift.toFixed(1)}%p)` : (adj.totalShift < -0.3 ? `원정 우세 (${adj.totalShift.toFixed(1)}%p)` : `중립 (${formatSignedDiff(adj.totalShift, 1)}%p)`);
-        const deltaDetail = `폼 ${formatSignedDiff(adj.formDelta, 1)}%p · 홈/원정 ${formatSignedDiff(adj.haDelta, 1)}%p · H2H ${formatSignedDiff(adj.h2hDelta, 1)}%p${adj.drawDelta > 0 ? ` · H2H무 +${adj.drawDelta.toFixed(1)}%p` : ''}`;
+        const scalePct = Math.round(activeScale * 100);
+        const shiftDir = activeScale === 0
+          ? `0% (1층 유지)`
+          : (f.appliedShift > 0.2 ? `홈 +${f.appliedShift.toFixed(1)}%p` : (f.appliedShift < -0.2 ? `원정 ${f.appliedShift.toFixed(1)}%p` : `중립`));
+
+        let evLines = [];
+        if (evRes.bestGen) evLines.push(`• 일반: <b>[${evRes.bestGen.name}]</b> ${evRes.bestGen.odd}배 × ${evRes.bestGen.prob.toFixed(1)}% = <b style="color:#dc2626;">EV ${evRes.bestGen.ev.toFixed(1)}%</b>`);
+        if (evRes.bestHd) evLines.push(`• 핸디: <b>[${evRes.bestHd.name}]</b> ${evRes.bestHd.odd}배 × ${evRes.bestHd.prob.toFixed(1)}% = <b style="color:#dc2626;">EV ${evRes.bestHd.ev.toFixed(1)}%</b>`);
+        const evHtml = evLines.length > 0
+          ? `<div class="six-ev-box">${thinWarnHtml}💎 <b>기댓값(EV≥100% & 최소확률) 수익 추천 픽</b><br>${evLines.join('<br>')}</div>`
+          : `<div class="six-ev-box" style="background:#fef2f2; border-color:#fca5a5; color:#991b1b;">⚠️ <b>EV≥100% 충족 픽 없음</b> (배당 가성비 부족 — 패스 참고)</div>`;
+        const evText = evLines.length > 0 ? evLines.map(l => l.replace(/<[^>]+>/g, '')).join(' | ') : 'EV≥100% 충족 픽 없음';
+
+        // 🔥 시너지 상승 / ⚠️ 충돌 하락 게이트 박스
+        let synHtmlLines = [];
+        if (synRes.synGen) synHtmlLines.push(`• <span style="color:#059669;">🔥 [시너지] 일반 ${synRes.synGen.name}</span> (${synRes.synGen.p1.toFixed(1)}%→<b>${synRes.synGen.p2.toFixed(1)}%</b>, <b>+${synRes.synGen.delta.toFixed(1)}%p</b> | ${synRes.synGen.odd}배 EV <b>${synRes.synGen.ev2.toFixed(1)}%</b>)`);
+        if (synRes.synHd) synHtmlLines.push(`• <span style="color:#059669;">🔥 [시너지] 핸디 ${synRes.synHd.name}</span> (${synRes.synHd.p1.toFixed(1)}%→<b>${synRes.synHd.p2.toFixed(1)}%</b>, <b>+${synRes.synHd.delta.toFixed(1)}%p</b> | ${synRes.synHd.odd}배 EV <b>${synRes.synHd.ev2.toFixed(1)}%</b>)`);
+        if (synRes.conGen) synHtmlLines.push(`• <span style="color:#dc2626;">⚠️ [충돌] 일반 ${synRes.conGen.name}</span> (2층 폼·H2H 반대 ${synRes.conGen.delta.toFixed(1)}%p 하락 — 신중!)`);
+        if (synRes.conHd) synHtmlLines.push(`• <span style="color:#dc2626;">⚠️ [충돌] 핸디 ${synRes.conHd.name}</span> (2층 폼·H2H 반대 ${synRes.conHd.delta.toFixed(1)}%p 하락 — 신중!)`);
+
+        const synBoxHtml = synHtmlLines.length > 0
+          ? `<div class="six-syn-box">${thinWarnHtml}⚡ <b>1층+2층 시너지 게이트 (ΔP ±1.5%p 판별)</b><br>${synHtmlLines.join('<br>')}</div>`
+          : `<div class="six-syn-box" style="background:#f8fafc; border-color:#cbd5e1; color:#475569;">⚡ <b>시너지 게이트:</b> 1층↔2층 급격한 시너지(+1.5%p) 또는 충돌(-1.5%p) 없음 (중립)</div>`;
+        const synText = synHtmlLines.length > 0 ? synHtmlLines.map(l => l.replace(/<[^>]+>/g, '')).join(' | ') : '시너지/충돌 특이사항 없음(중립)';
 
         totalHtml = `
           <div class="six-total-box">
@@ -2552,26 +2721,26 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
             <div style="margin-top:4px; font-size:10.5px; color:#cbd5e1;">(단순합산 ${sum.total.toLocaleString()}건: 일반 ${rawGenStr} | 핸디 ${rawHdStr})</div>
           </div>
           <div class="six-adj-box">
-            <div class="six-adj-head">⚡ 2층: 최근5전 폼·홈원정·시간가중 H2H 최종 보정</div>
+            <div class="six-adj-head">⚡ 2층: 최근5전 폼·홈원정·H2H (최적강도 ${scalePct}% / 스캐너 60%)</div>
             <div style="font-size:10.8px; color:#e0e7ff; margin-bottom:4px;">
               • 홈(${cur.hT}) 5전: ${adj.hRec.text}<br>
               • 원정(${cur.aT}) 5전: ${adj.aRec.text}<br>
-              • H2H(최근3전60%/5전30%): ${adj.h2hText}<br>
-              • 보정 이동: <b>${shiftDir}</b> [${deltaDetail}]
+              • H2H(최근3전60%/5전30%): ${adj.h2hText} | 이동: <b>${shiftDir}</b>
             </div>
-            <div>■ 최종 일반: <b style="color:#fde047;">${finGenStr}</b></div>
-            <div>■ 최종 핸디: <b style="color:#fde047;">${finHdStr}</b></div>
-            <div style="margin-top:4px; color:#4ade80; font-weight:900;">★ 최종 앙상블 픽 ▶ 일반 [${b2.bg}] / 핸디 [${b2.bh}]</div>
-          </div>`;
+            <div>■ 최종 일반: <b style="color:#fde047;">${finGenStr}</b> (${b2.bg})</div>
+            <div>■ 최종 핸디: <b style="color:#fde047;">${finHdStr}</b> (${b2.bh})</div>
+          </div>
+          ${synBoxHtml}
+          ${evHtml}`;
 
         fullText =
           `${textLines.join("\n")}\n` +
           `[1층: 6대 필터 배당 앙상블 (${modeTag})]\n• 일반: ${ensGenStr} (${b1.bg})\n• 핸디: ${ensHdStr} (${b1.bh})\n` +
-          `[2층: 최근5전 폼·홈원정·시간가중 H2H 보정]\n` +
-          `• 홈 5전: ${adj.hRec.text} | 원정 5전: ${adj.aRec.text}\n` +
-          `• H2H: ${adj.h2hText} | 보정이동: ${shiftDir} (${deltaDetail})\n` +
+          `[2층: 최근5전 폼·홈원정·H2H (최적강도 ${scalePct}%)]\n` +
+          `• 홈 5전: ${adj.hRec.text} | 원정 5전: ${adj.aRec.text}\n• H2H: ${adj.h2hText} | 이동: ${shiftDir}\n` +
           `• 최종 일반: ${finGenStr} (${b2.bg})\n• 최종 핸디: ${finHdStr} (${b2.bh})\n` +
-          `★ 최종 앙상블 픽: 일반 [${b2.bg}] / 핸디 [${b2.bh}]`;
+          `• 시너지 게이트: ${synText}\n` +
+          `• 기댓값(EV≥100%) 픽: ${evText}${isThinSample ? ' [⚠️ 소표본 주의]' : ''}`;
       } else {
         totalHtml = `<div class="six-total-box">통합 매칭 데이터가 없습니다.</div>`;
         fullText = `통합 매칭 데이터 없음`;
@@ -2630,10 +2799,10 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
           </div>
           <div class="six-stat-box" id="sixBox_${winId}">
             <div class="six-stat-title">
-              <span>📊 [6. 6대 필터 앙상블 + 폼·H2H 보정]</span>
-              <button class="btn-mini-train" onclick="startWeightTraining('${winId}')">🧠 200경기 학습</button>
+              <span>📊 [6. 6대 필터 앙상블 + 시너지/EV]</span>
+              <button class="btn-mini-train" onclick="startWeightTraining('${winId}')">🧠 학습 실행</button>
             </div>
-            <div id="sixContent_${winId}" style="font-size:12px; color:#64748b;">⏳ 1·2층 앙상블 계산 중...</div>
+            <div id="sixContent_${winId}" style="font-size:12px; color:#64748b;">⏳ 1·2층 앙상블 & 시너지 계산 중...</div>
           </div>
           <div class="news-btn-row">
             <button class="btn-copy-ai" id="btnCopyAI_${winId}" onclick="copyAIPrompt('${winId}')">📋 AI 심층분석 프롬프트 복사 (제미나이·GPT용)</button>
@@ -2678,13 +2847,13 @@ ${trapSection}${scoreSection}${precisionSection}${teamFormSection}`;
 
       const prompt =
 `[축구 승부예측 AI 최종 종합 판정 요청]
-아래는 내가 보유한 과거 **,***건 빅데이터 통계·스코어·리그·팀 폼·2층 앙상블(배당가중치 + 최근5전 폼/클린시트/무패/홈원정/시간가중 H2H 보정) 리포트야.
+아래는 내가 보유한 과거 **,***건 빅데이터 통계·스코어·리그·팀 폼·2층 시너지 앙상블(노이즈컷 배당가중치 + 최근5전 폼/클린시트/무패/홈원정/시간가중 H2H 시너지 게이트 + EV≥100% 선별) 리포트야.
 
 [요청사항]
 1) 먼저 웹 검색을 통해 [${cur.l}] ${cur.hT} vs ${cur.aT} 경기의 최신 부상·결장자, 예상 선발 라인업, 주중 경기 피로도, 순위/동기부여 이슈를 확인해줘.
 2) 그 최신 정보와 아래 빅데이터 통계(1~6번)를 종합해서 아래 3가지를 냉정하게 결론 내줘.
    - 최종 행동 결론: (단폴 주력 / 조합 보조 / 고배당 무 소액 / 베팅 패스 중 택1 및 이유)
-   - 5번 브리핑과 6번 최종 앙상블 결과 사이에 모순이나 배당 가성비(ROI) 함정이 있는지 검증
+   - 5번 브리핑과 6번 시너지 게이트·EV(기댓값) 결과 사이에 모순이나 소표본·저배당 함정이 있는지 검증
    - 예상 경기 흐름·스코어 및 핵심 리스크
 
 ==========================================
@@ -2693,7 +2862,7 @@ ${ctx.statText}
 🏆 [5. AI 전 지표 종합 최종 승부 브리핑]
 ${verdictText}
 
-📊 [6. 6대 정밀필터 가중치 앙상블 & 최근폼·H2H 최종 보정]
+📊 [6. 6대 정밀필터 가중치 앙상블 & 시너지·EV 결과]
 ${ctx.sixSummaryText}
 ==========================================`;
 
