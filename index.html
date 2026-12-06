@@ -1,3 +1,4 @@
+♣Victory is Mine♣
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1149,7 +1150,7 @@
         document.getElementById('recCntTrap').innerText = `${cntTrap}건`;
 
         if (finalResults.length === 0) {
-          container.innerHTML = "<div style='text-align:center; padding:32px 14px; color:#64748b; font-size:13px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;'>현재 기준을 충족하는 추천 경기가 없습니다.<br>위에서 <b>[검증 기준]</b>이나 <b>[최소 매칭 건수]</b>를 조정해 보세요.</div>";
+          container.innerHTML = "<div style='text-align:center; padding:32px 14px; color:#64748b; font-size:13.5px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;'>현재 기준을 충족하는 추천 경기가 없습니다. 기준을 조정해 보세요.</div>";
           return;
         }
 
@@ -1594,7 +1595,7 @@
 
       let scoreSection = "";
       if (scoreMatchCount > 0) {
-        scoreSection = `\n------------------------------------------\n⚽ [4. 스코어 & 득실 데이터 (매칭 ${scoreMatchCount}건)]\n  - 평균 스코어 : 홈 ${avgHG}골 vs 원정 ${avgAG}골 (합계 ${(parseFloat(avgHG)+parseFloat(avgAG)).toFixed(2)}골)\n  - 최다 출현 스코어 : ${sortedScores.join(", ") || "집계 없음"}`;
+        scoreSection = `\n------------------------------------------\n⚽ [5. 스코어 & 득실 데이터 (매칭 ${scoreMatchCount}건)]\n  - 평균 스코어 : 홈 ${avgHG}골 vs 원정 ${avgAG}골 (합계 ${(parseFloat(avgHG)+parseFloat(avgAG)).toFixed(2)}골)\n  - 최다 출현 스코어 : ${sortedScores.join(", ") || "집계 없음"}`;
       }
 
       const cutoffRow = (source === 'filter' || source === 'briefing' || source === 'totoPast') && cur.row > 0 ? cur.row : Infinity;
@@ -1602,7 +1603,7 @@
       let teamFormSection = "";
       if (teamForm) {
         const warnLine = teamForm.formRiskWarning ? `\n  ${teamForm.formRiskWarning}` : '';
-        teamFormSection = `\n------------------------------------------\n🏟️ [5. 팀별 최근 전적 팩트 체크]\n  - 홈 [${cur.hT}] 최근 5전 : ${teamForm.hRecent5.text} (홈: ${teamForm.hHome5.text})\n  - 원정 [${cur.aT}] 최근 5전 : ${teamForm.aRecent5.text} (원정: ${teamForm.aAway5.text})\n  - 맞대결(${teamForm.h2hTotal}전) : ${teamForm.h2hW}승 ${teamForm.h2hD}무 ${teamForm.h2hL}패${warnLine}`;
+        teamFormSection = `\n------------------------------------------\n🏟️ [4. 팀별 최근 전적 팩트 체크]\n  - 홈 [${cur.hT}] 최근 5전 : ${teamForm.hRecent5.text} (홈: ${teamForm.hHome5.text})\n  - 원정 [${cur.aT}] 최근 5전 : ${teamForm.aRecent5.text} (원정: ${teamForm.aAway5.text})\n  - 맞대결(${teamForm.h2hTotal}전) : ${teamForm.h2hW}승 ${teamForm.h2hD}무 ${teamForm.h2hL}패${warnLine}`;
       }
 
       const genRec = parseFloat(rW) >= parseFloat(rX) ? `[${pickW_Name} (${pickW_Odd}배)] 우세 (${rW}%)` : `[${pickX_Name} (${pickX_Odd}배)] 우세 (${rX}%)`;
@@ -1632,7 +1633,7 @@
   - Z [${pickZ_Name}] 적중 : ${cntZ_Hit}회 (${rZ}%)
   ★ 패턴 우세 ▶ ${hndRec}
 ------------------------------------------
-${trapSection}${scoreSection}${teamFormSection}`;
+${trapSection}${teamFormSection}${scoreSection}`;
 
       createDraggableWindow(cur, reportText, {
         rW, rX, rY, rZ, rateHomeWinNum, rateDrawNum, rateAwayWinNum, rateHdWinNum, rateHdDrawNum, rateHdLossNum,
