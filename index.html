@@ -1,4 +1,4 @@
-♣Victory is Mine♣
+♣LUCKY & VICTORY ARE MINE♣
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -109,7 +109,7 @@
     <div class="header-box">
       <div class="header-badge">TOTO_COLOR_V2.0</div>
       <div class="header-title">⚡ AI 승부예측 시스템 V2.0</div>
-      <div class="sub-desc">빅데이터 배당 패턴 + 오즈메이커 과대평가(Diff) 정밀 검증</div>
+      <div class="sub-desc">빅데이터 배당 패턴 + 마진 제거 순수 추정 배당 분석</div>
     </div>
 
     <div class="main-tab-nav">
@@ -229,7 +229,7 @@
       <div class="filter-panel" style="margin-bottom:12px;">
         <div class="filter-group-title">⭐ 고신뢰 AI 자동 추천 선별 기준</div>
         <div style="font-size:11.5px; color:#475569; line-height:1.5; margin-bottom:10px; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
-          • <b>1차 필터</b>: 충분한 표본 + 오즈메이커 함정 정배(+9.2%↑) 자동 배제<br>
+          • <b>1차 필터</b>: 충분한 표본 + 오즈메이커 함정 정배(+12%↑) 자동 배제<br>
           • <b>2차 검증</b>: 과거 동일 패턴 <b>회수율(ROI 100%↑) & 실질 가치</b> 검증 (2.0배 이상 마핸/플핸/가치픽 포함)
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
@@ -305,6 +305,24 @@
           <div class="combo-item"><label>O열 (핸디종류)</label><select id="fltO"><option value="">전체</option><option value="-4">-4</option><option value="-3">-3</option><option value="-2">-2</option><option value="-1">-1</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
           <div class="combo-item"><label>T열 (핸디배종)</label><select id="fltT"><option value="">전체</option><option value="정">정</option><option value="역">역</option></select></div>
         </div>
+        
+        <div class="filter-group-title">💎 3. 3-Way 배당 직접 검색 필터 (홈/무/원정)</div>
+        <div style="font-size:11px; color:#475569; margin-bottom:6px;">입력한 배당(단일값 ±0.05 또는 구간)을 엑셀 데이터에서 직접 검색합니다 (비워두면 무시)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
+          <div class="combo-item">
+            <label style="color:#2563eb;">홈승 배당</label>
+            <input type="text" id="fltFairH" placeholder="예: 2.0~2.5" style="height:34px; border-radius:6px; border:1.5px solid #cbd5e1; font-size:11.5px; text-align:center; background:#f8fafc; outline:none; width:100%;">
+          </div>
+          <div class="combo-item">
+            <label style="color:#2563eb;">무승부 배당</label>
+            <input type="text" id="fltFairD" placeholder="예: 3.0~3.5" style="height:34px; border-radius:6px; border:1.5px solid #cbd5e1; font-size:11.5px; text-align:center; background:#f8fafc; outline:none; width:100%;">
+          </div>
+          <div class="combo-item">
+            <label style="color:#2563eb;">원정승 배당</label>
+            <input type="text" id="fltFairA" placeholder="예: 2.8~3.2" style="height:34px; border-radius:6px; border:1.5px solid #cbd5e1; font-size:11.5px; text-align:center; background:#f8fafc; outline:none; width:100%;">
+          </div>
+        </div>
+
         <div class="filter-group-title">🔍 2. 추가 텍스트 검색 (비워두면 전체)</div>
         <div class="filter-grid-text">
           <div class="text-item"><label>C열 (리그명)</label><input type="text" id="fltC" placeholder="예: EPL, K리그"></div>
@@ -318,22 +336,6 @@
             <div class="combo-item">
               <label style="text-align:left; letter-spacing:-0.5px; color:#2563eb; font-size:12px;">과대평가 구간</label>
               <input type="text" id="fltDiffRange" placeholder="예: 5.2~5.5" style="height: 36px; border-radius: 6px; border: 1.5px solid #cbd5e1; padding: 0 8px; font-size: 12.5px; outline: none; background: #f8fafc; width: 100%;">
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 0.9fr 1fr 1fr; gap: 6px; margin-top: 2px;">
-            <div class="combo-item">
-              <label style="text-align:left; letter-spacing:-0.5px; color:#0f766e; font-size:11.5px;">TOP3 대상</label>
-              <select id="fltTop3Type" style="height: 36px; border-radius: 6px; border: 1.5px solid #cbd5e1; font-size: 12px; font-weight: 700; color: #1e293b; background: #f8fafc; text-align: center; outline: none; width: 100%;">
-                <option value="">전체</option><option value="홈승">홈승</option><option value="무">무</option><option value="원정승">원정승</option>
-              </select>
-            </div>
-            <div class="combo-item">
-              <label style="text-align:left; letter-spacing:-0.5px; color:#0f766e; font-size:11.5px;">TOP3 비중(%)</label>
-              <input type="number" step="0.01" id="fltTop3Pct" placeholder="예: 62.44" style="height: 36px; border-radius: 6px; border: 1.5px solid #cbd5e1; padding: 0 7px; font-size: 12px; outline: none; background: #f8fafc; width: 100%;">
-            </div>
-            <div class="combo-item">
-              <label style="text-align:left; letter-spacing:-0.5px; color:#0f766e; font-size:11.5px;">TOP3 구간</label>
-              <input type="text" id="fltTop3Range" placeholder="예: 60~70" style="height: 36px; border-radius: 6px; border: 1.5px solid #cbd5e1; padding: 0 7px; font-size: 12px; outline: none; background: #f8fafc; width: 100%;">
             </div>
           </div>
           <div class="text-item" style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:8px; padding:8px 12px; margin-top:2px;">
@@ -524,13 +526,23 @@
         const m = score.match(/^(\d+):(\d+)$/);
         if (m) { hg = parseInt(m[1], 10); ag = parseInt(m[2], 10); }
       }
+
+      // 3-Way 마진 제거 순수 추정 배당 계산 (베트맨 마진 ~1.32 보정)
+      let fairH = 0, fairD = 0, fairA = 0;
+      if (h > 0 && d > 0 && a > 0) {
+        fairH = h * 1.32;
+        fairD = d * 1.32;
+        fairA = a * 1.32;
+      }
+
       return {
         _norm: true,
         h, d, a, o, hp, hd, ha, w, x, y, z, colL, colT, k, s,
         l, lgNorm: normLeagueKey(l),
         hT, hKey: normTeamKey(hT),
         aT, aKey: normTeamKey(aT),
-        row, dt, score, hg, ag, isToto
+        row, dt, score, hg, ag, isToto,
+        fairH, fairD, fairA
       };
     }
 
@@ -550,7 +562,8 @@
         const totoIdx = item.isToto ? totoValidLen++ : -1;
         const entry = {
           dbIdx: i, allIdx, totoIdx, h: item.h, a: item.a, d: item.d, hp: item.hp, hd: item.hd, ha: item.ha,
-          o: item.o, w: item.w, y: item.y, k: item.k, s: item.s, lgNorm: item.lgNorm, score: item.score, hg: item.hg, ag: item.ag
+          o: item.o, w: item.w, y: item.y, k: item.k, s: item.s, lgNorm: item.lgNorm, score: item.score, hg: item.hg, ag: item.ag,
+          fairH: item.fairH, fairD: item.fairD, fairA: item.fairA
         };
         const wyKey = `${item.w}|${item.y}`, wyoKey = `${item.w}|${item.y}|${item.o}`;
         if (!allByWY[wyKey]) allByWY[wyKey] = [];
@@ -844,7 +857,7 @@
         });
         paContainer.innerHTML = paHtml;
       } else {
-        paContainer.innerHTML = "<div style='text-align:center; padding:20px; color:#94a3b8; font-size:13px;'>완료된 과거 승무패 경기가 없습니다.</div>";
+        paContainer.innerHTML = "<div style='text-align:center; padding:20px; color:#94a3b8; font-size:13px;'>과거 승무패 경기 기록이 없습니다.</div>";
       }
     }
 
@@ -921,16 +934,28 @@
       const preIdx = buildBriefingPreIndex();
 
       function getRecentStats(arr, limit) {
-        if (!arr || arr.length === 0) return { n: 0, text: "기록 없음", winRate: 0 };
-        let w = 0, d = 0, l = 0, cnt = 0;
+        if (!arr || arr.length === 0) return { n: 0, text: "기록 없음", winRate: 0, goalDiff: 0, cleanSheets: 0, multiGoals: 0 };
+        let w = 0, d = 0, l = 0, cnt = 0, totalGF = 0, totalGA = 0, cleanSheets = 0, multiGoals = 0;
         for (let i = arr.length - 1; i >= 0 && cnt < limit; i--) {
           if (arr[i].row < cutoffRow) {
             cnt++;
-            if (arr[i].res === "승") w++; else if (arr[i].res === "무") d++; else l++;
+            const item = arr[i];
+            if (item.res === "승") w++; else if (item.res === "무") d++; else l++;
+            if (item.gf >= 0 && item.ga >= 0) {
+              totalGF += item.gf;
+              totalGA += item.ga;
+              if (item.ga === 0) cleanSheets++;
+              if (item.gf >= 2) multiGoals++;
+            }
           }
         }
-        if (cnt === 0) return { n: 0, text: "기록 없음", winRate: 0 };
-        return { n: cnt, w, d, l, winRate: (w / cnt) * 100, text: `${w}승 ${d}무 ${l}패` };
+        if (cnt === 0) return { n: 0, text: "기록 없음", winRate: 0, goalDiff: 0, cleanSheets: 0, multiGoals: 0 };
+        const goalDiff = totalGF - totalGA;
+        const diffStr = goalDiff > 0 ? `+${goalDiff}` : `${goalDiff}`;
+        return {
+          n: cnt, w, d, l, winRate: (w / cnt) * 100, goalDiff, cleanSheets, multiGoals,
+          text: `${w}승 ${d}무 ${l}패 (득실마진 ${diffStr}골, 무실점 ${cleanSheets}회)`
+        };
       }
 
       const hRecent5 = getRecentStats(preIdx.teamAll[curHKey], 5);
@@ -952,10 +977,10 @@
 
       const isHomeFav = (cur.h <= cur.a);
       let formRiskWarning = "";
-      if (isHomeFav && (hRecent5.winRate <= 20.0 || (h2hTotal >= 3 && (h2hW / h2hTotal) <= 0.25))) {
-        formRiskWarning = `⚠️ 주의: 홈팀(${cur.hT}) 정배당이나 최근 폼/상대전적에서 열세 징후 포착!`;
-      } else if (!isHomeFav && (aRecent5.winRate <= 20.0 || (h2hTotal >= 3 && (h2hL / h2hTotal) <= 0.25))) {
-        formRiskWarning = `⚠️ 주의: 원정팀(${cur.aT}) 정배당이나 최근 폼/상대전적에서 열세 징후 포착!`;
+      if (isHomeFav && (hRecent5.winRate <= 20.0 || hHome5.goalDiff < 0 || (h2hTotal >= 3 && (h2hW / h2hTotal) <= 0.25))) {
+        formRiskWarning = `⚠️ 주의: 홈팀(${cur.hT}) 정배당이나 안방 득실 마진(${hHome5.goalDiff}골) 및 상성이 부실합니다!`;
+      } else if (!isHomeFav && (aRecent5.winRate <= 20.0 || aAway5.goalDiff < 0 || (h2hTotal >= 3 && (h2hL / h2hTotal) <= 0.25))) {
+        formRiskWarning = `⚠️ 주의: 원정팀(${cur.aT}) 정배당이나 원정 득실 마진(${aAway5.goalDiff}골) 및 상성이 부실합니다!`;
       }
 
       return { hRecent5, hHome5, aRecent5, aAway5, h2hTotal, h2hW, h2hD, h2hL, formRiskWarning };
@@ -1006,8 +1031,8 @@
         const rateHdWinNum = (cntHdWin / matchCount) * 100, rateHdDrawNum = (cntHdDraw / matchCount) * 100, rateHdLossNum = (cntHdLoss / matchCount) * 100;
         const favOdd = isHomeFav ? cur.h : cur.a, favWinRateNum = isHomeFav ? rateHomeWinNum : rateAwayWinNum;
         const impliedProb = ((1 / favOdd) * 100).toFixed(1), diffNum = parseFloat(impliedProb) - parseFloat(favWinRateNum.toFixed(1));
-        const has3Way = (cur.h > 0 && cur.d > 0 && cur.a > 0), marginSum = has3Way ? ((1 / cur.h) + (1 / cur.d) + (1 / cur.a)) : 1;
-        const fairProbNum = has3Way ? (((1 / favOdd) / marginSum) * 100) : parseFloat(impliedProb), fairDiffNum = fairProbNum - favWinRateNum;
+        const domesticFairProb = (((1 / favOdd) / 1.32) * 100);
+        const fairDiffNum = domesticFairProb - favWinRateNum;
 
         baseStats = {
           matchCount, isHomeFav, favWinRateNum, rateHomeWinNum, rateDrawNum, rateAwayWinNum, rateHdWinNum, rateHdDrawNum, rateHdLossNum,
@@ -1067,7 +1092,7 @@
           if (meta.matchCount < minMatch || br.agreeTier === "conflict") continue;
 
           const favOpt = meta.isHomeFav ? "H" : "A", favMaOpt = meta.isHomeFav ? "HP" : "HA", dogPlKey = meta.isHomeFav ? "HA" : "HP";
-          const isPureTrap = (meta.diffNum >= 9.2 && meta.fairDiffNum >= 2.5);
+          const isPureTrap = (meta.diffNum >= 12.0 && meta.fairDiffNum <= -5.0);
           const isFavSidePick = (br.best.key === favOpt || br.best.key === favMaOpt);
           if (isPureTrap && isFavSidePick) continue;
 
@@ -1150,7 +1175,7 @@
         document.getElementById('recCntTrap').innerText = `${cntTrap}건`;
 
         if (finalResults.length === 0) {
-          container.innerHTML = "<div style='text-align:center; padding:32px 14px; color:#64748b; font-size:13.5px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;'>현재 기준을 충족하는 추천 경기가 없습니다. 기준을 조정해 보세요.</div>";
+          container.innerHTML = "<div style='text-align:center; padding:32px 14px; color:#64748b; font-size:13px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;'>현재 기준을 충족하는 추천 경기가 없습니다. 기준을 조정해 보세요.</div>";
           return;
         }
 
@@ -1310,6 +1335,39 @@
       document.getElementById('mBriefingListContainer').innerHTML = '';
     }
 
+    // ★ 범위 파서 (예: "2.0~2.5" 또는 단일값 "2.14" 처리)
+    function parseRangeInput(str) {
+      if (!str) return null;
+      let s = str.trim();
+      let bothMatch = s.match(/^(\d+(?:\.\d+)?)\s*[~-]\s*(\d+(?:\.\d+)?)$/);
+      let minOnlyMatch = s.match(/^(\d+(?:\.\d+)?)\s*~\s*$/);
+      let maxOnlyMatch = s.match(/^\s*~\s*(\d+(?:\.\d+)?)$/);
+      if (bothMatch) {
+        let v1 = parseFloat(bothMatch[1]), v2 = parseFloat(bothMatch[2]);
+        return { min: Math.min(v1, v2), max: Math.max(v1, v2) };
+      } else if (minOnlyMatch) {
+        let v = parseFloat(minOnlyMatch[1]);
+        return { min: v, max: Infinity };
+      } else if (maxOnlyMatch) {
+        let v = parseFloat(maxOnlyMatch[1]);
+        return { min: -Infinity, max: v };
+      } else {
+        let single = parseFloat(s);
+        if (!isNaN(single)) {
+          return { min: Number((single - 0.05).toFixed(4)), max: Number((single + 0.05).toFixed(4)) }; // 단일값 입력 시 ±0.05 오차 허용
+        }
+      }
+      return null;
+    }
+
+    function matchesRange(val, rangeObj) {
+      if (!rangeObj) return true;
+      let r = parseFloat(val);
+      if (isNaN(r)) return false;
+      return (r >= rangeObj.min && r <= rangeObj.max);
+    }
+
+    // ★ 초고속 필터 검색 (입력한 3-Way 실제 배당 직접 검색 포함)
     function executeAdvancedFilter() {
       const fltW = document.getElementById('fltW').value.trim(), fltX = document.getElementById('fltX').value.trim();
       const fltY = document.getElementById('fltY').value.trim(), fltZ = document.getElementById('fltZ').value.trim();
@@ -1318,6 +1376,11 @@
       const fltC = document.getElementById('fltC').value.trim().toLowerCase();
       const fltD = document.getElementById('fltD').value.trim().toLowerCase();
       const fltF = document.getElementById('fltF').value.trim().toLowerCase();
+      
+      const fltFairHRange = parseRangeInput(document.getElementById('fltFairH').value);
+      const fltFairDRange = parseRangeInput(document.getElementById('fltFairD').value);
+      const fltFairARange = parseRangeInput(document.getElementById('fltFairA').value);
+
       const fltDiffStr = document.getElementById('fltDiff').value.trim(), fltDiff = fltDiffStr ? parseFloat(fltDiffStr) : null;
       const fltDiffRangeStr = document.getElementById('fltDiffRange').value.trim();
       let diffRange = null;
@@ -1326,17 +1389,6 @@
         if (bothMatch) { const v1 = parseFloat(bothMatch[1]), v2 = parseFloat(bothMatch[2]); diffRange = { min: Math.min(v1, v2), max: Math.max(v1, v2) }; }
       }
 
-      const fltTop3Type = document.getElementById('fltTop3Type').value.trim();
-      const fltTop3PctStr = document.getElementById('fltTop3Pct').value.trim(), fltTop3Pct = fltTop3PctStr ? parseFloat(fltTop3PctStr) : null;
-      const fltTop3RangeStr = document.getElementById('fltTop3Range').value.trim();
-      let top3Range = null;
-      if (fltTop3RangeStr !== "") {
-        const bothMatch = fltTop3RangeStr.match(/^(\d+(?:\.\d+)?)\s*[~-]\s*(\d+(?:\.\d+)?)$/);
-        if (bothMatch) { const v1 = parseFloat(bothMatch[1]), v2 = parseFloat(bothMatch[2]); top3Range = { min: Math.min(v1, v2), max: Math.max(v1, v2) }; }
-      }
-
-      const needDiffFilter = (fltDiff !== null && !isNaN(fltDiff)) || diffRange !== null;
-      const needTop3Filter = Boolean(fltTop3Type || (fltTop3Pct !== null && !isNaN(fltTop3Pct)) || top3Range !== null);
       const fltTotoOnly = document.getElementById('fltTotoOnly').checked;
 
       let filtered = [], cHomeWin = 0, cDraw = 0, cAwayWin = 0, cHdWin = 0, cHdDraw = 0, cHdLoss = 0;
@@ -1356,24 +1408,20 @@
         if (fltD && !item.hKey.includes(fltD)) continue;
         if (fltF && !item.aKey.includes(fltF)) continue;
 
-        if (needDiffFilter || needTop3Filter) {
+        // 입력한 3-Way 배당(엑셀 실제 배당 h/d/a) 직접 검색 필터 적용
+        if (fltFairHRange && !matchesRange(item.h, fltFairHRange)) continue;
+        if (fltFairDRange && !matchesRange(item.d, fltFairDRange)) continue;
+        if (fltFairARange && !matchesRange(item.a, fltFairARange)) continue;
+
+        if (fltDiff !== null || diffRange !== null) {
           const metrics = getMatchMetrics(item, fltTotoOnly || item.isToto);
           if (!metrics) continue;
-          if (needDiffFilter) {
-            const diffVal = metrics.diff;
-            if (fltDiff !== null && !isNaN(fltDiff) && formatPlainDiff(diffVal, 1) !== formatPlainDiff(fltDiff, 1)) continue;
-            if (diffRange !== null) {
-              const roundedDiff = parseFloat(formatPlainDiff(diffVal, 1));
-              if (roundedDiff < diffRange.min || roundedDiff > diffRange.max) continue;
-            }
+          const diffVal = metrics.diff;
+          if (fltDiff !== null && !isNaN(fltDiff) && formatPlainDiff(diffVal, 1) !== formatPlainDiff(fltDiff, 1)) continue;
+          if (diffRange !== null) {
+            const roundedDiff = parseFloat(formatPlainDiff(diffVal, 1));
+            if (roundedDiff < diffRange.min || roundedDiff > diffRange.max) continue;
           }
-          if (needTop3Filter) {
-            if (metrics.scoreMatchCount === 0 || metrics.top3Total === 0) continue;
-            if (fltTop3Type === "홈승" && !matchesTop3Val(metrics.top3HomePct, fltTop3Pct, top3Range)) continue;
-            if (fltTop3Type === "무" && !matchesTop3Val(metrics.top3DrawPct, fltTop3Pct, top3Range)) continue;
-            if (fltTop3Type === "원정승" && !matchesTop3Val(metrics.top3AwayPct, fltTop3Pct, top3Range)) continue;
-          }
-          item.calcDiff = metrics.diff; item.calcTop3Str = metrics.top3WdlStr;
         }
 
         filtered.push(item);
@@ -1385,13 +1433,13 @@
       const statCard = document.getElementById('filterStatCard'), synCard = document.getElementById('filterSynthesisCard'), listContainer = document.getElementById('filterMatchListContainer');
       if (totalCount === 0) {
         statCard.style.display = 'none'; synCard.style.display = 'none';
-        listContainer.innerHTML = "<div style='text-align:center;padding:40px;color:#94a3b8;'>해당 조건의 완료된 경기가 없습니다.</div>";
+        listContainer.innerHTML = "<div style='text-align:center;padding:40px;color:#94a3b8;'>해당 배당 조건의 완료된 경기가 없습니다.</div>";
         return;
       }
 
       const rHW = ((cHomeWin / totalCount) * 100).toFixed(1), rD = ((cDraw / totalCount) * 100).toFixed(1), rAW = ((cAwayWin / totalCount) * 100).toFixed(1);
       const rHDW = ((cHdWin / totalCount) * 100).toFixed(1), rHDD = ((cHdDraw / totalCount) * 100).toFixed(1), rHDL = ((cHdLoss / totalCount) * 100).toFixed(1);
-      document.getElementById('filterStatHeader').innerText = `📊 조건 일치 완료 경기 : 총 ${totalCount.toLocaleString()}건`;
+      document.getElementById('filterStatHeader').innerText = `📊 배당 조건 일치 완료 경기 : 총 ${totalCount.toLocaleString()}건`;
       document.getElementById('stHomeWin').innerText = `${cHomeWin}회 (${rHW}%)`;
       document.getElementById('stDraw').innerText = `${cDraw}회 (${rD}%)`;
       document.getElementById('stAwayWin').innerText = `${cAwayWin}회 (${rAW}%)`;
@@ -1408,20 +1456,17 @@
       else if (parseFloat(rHDD) > parseFloat(rHDL)) bestHndName = "핸디무";
 
       document.getElementById('filterSynthesisContent').innerHTML =
-        `• 일반경기 다빈도 결과: <span class="syn-highlight">[${bestGenName}]</span> (${rHW}% / 무 ${rD}% / 원정승 ${rAW}%)<br>` +
-        `• 핸디경기 다빈도 결과: <span class="syn-highlight">[${bestHndName}]</span> (핸승 ${rHDW}% / 핸무 ${rHDD}% / 핸패 ${rHDL}%)<br>` +
-        `• 총평: 조건 매칭 ${totalCount}건 기준 과거 가장 자주 발생한 조합은 일반 <b>${bestGenName}</b> / 핸디 <b>${bestHndName}</b>입니다.`;
+        `• 배당 조건 복기 결과: <span class="syn-highlight">[일반 ${bestGenName}]</span> (${rHW}% / 무 ${rD}% / 원정승 ${rAW}%)<br>` +
+        `• 핸디캡 결과: <span class="syn-highlight">[핸디 ${bestHndName}]</span> (승 ${rHDW}% / 무 ${rHDD}% / 패 ${rHDL}%)<br>` +
+        `• 총평: 입력한 조건(총 ${totalCount}건) 백테스트 결과 가장 높은 비율로 적중한 결과는 일반 <b>${bestGenName}</b> / 핸디 <b>${bestHndName}</b>입니다.`;
       synCard.style.display = 'block';
 
       currentFilteredList = filtered.slice(-60).reverse();
       let listHtml = "";
       currentFilteredList.forEach((m, idx) => {
-        let metrics = (m.calcDiff !== undefined && m.calcTop3Str !== undefined) ? { diff: m.calcDiff, top3WdlStr: m.calcTop3Str } : getMatchMetrics(m, fltTotoOnly || m.isToto);
-        let diffVal = metrics ? metrics.diff : null;
-        let diffStr = diffVal !== null ? ` | 과대평가: ${formatSignedDiff(diffVal, 1)}%` : ``;
-        let diffColor = (diffVal !== null && diffVal >= 9.2) ? '#dc2626' : '#64748b';
         let scoreBadge = m.score ? `<span class="score-badge">${m.score}</span>` : '';
         let dateTag = m.dt ? `<span class="date-tag">(${m.dt})</span>` : '';
+        let fairInfo = ` | 순수(H/D/A): ${m.fairH.toFixed(2)} / ${m.fairD.toFixed(2)} / ${m.fairA.toFixed(2)}`;
 
         listHtml += `
           <div class="match-card ${m.isToto ? 'toto-card' : ''}" onclick="analyzeMatch(${idx}, ${m.isToto ? 'true' : 'false'}, 'filter')">
@@ -1430,7 +1475,7 @@
               <span class="handi-badge">[${m.o}] 핸디 | L:${m.colL} T:${m.colT}</span>
             </div>
             <div class="teams">${m.hT} VS ${m.aT}${scoreBadge}${dateTag}</div>
-            <div style="font-size:11.5px; color:#64748b; margin-bottom:2px; font-weight:700;">[W:${m.w} X:${m.x} | Y:${m.y} Z:${m.z}] <span style="color:${diffColor};">${diffStr}</span></div>
+            <div style="font-size:11px; color:#2563eb; margin-bottom:2px; font-weight:700;">${fairInfo}</div>
             <div class="odds-row">
               <div class="odd-box ${m.k === '승' ? 'colored' : ''}">홈 ${m.h} ${m.k === '승' ? '✔' : ''}</div>
               <div class="odd-box ${m.k === '무' ? 'colored' : ''}">무 ${m.d} ${m.k === '무' ? '✔' : ''}</div>
@@ -1447,7 +1492,10 @@
     }
 
     function resetAdvancedFilter() {
-      ['fltW','fltX','fltY','fltZ','fltL','fltO','fltT','fltC','fltD','fltF','fltDiff','fltDiffRange','fltTop3Type','fltTop3Pct','fltTop3Range'].forEach(id => document.getElementById(id).value = "");
+      ['fltW','fltX','fltY','fltZ','fltL','fltO','fltT','fltC','fltD','fltF','fltFairH','fltFairD','fltFairA','fltDiff','fltDiffRange'].forEach(id => {
+        let el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       document.getElementById('fltTotoOnly').checked = false;
       document.getElementById('filterStatCard').style.display = 'none';
       document.getElementById('filterSynthesisCard').style.display = 'none';
@@ -1458,7 +1506,10 @@
       const ctx = windowMatchContext[winId];
       if (!ctx) return;
       const cur = ctx.cur;
-      ['fltC','fltD','fltF','fltDiff','fltDiffRange','fltTop3Type','fltTop3Pct','fltTop3Range'].forEach(id => document.getElementById(id).value = "");
+      ['fltC','fltD','fltF','fltFairH','fltFairD','fltFairA','fltDiff','fltDiffRange'].forEach(id => {
+        let el = document.getElementById(id);
+        if (el) el.value = "";
+      });
 
       const autoL = (cur.colL === "정" || cur.colL === "역") ? cur.colL : (cur.h <= cur.a ? "정" : "역");
       const autoT = (cur.colT === "정" || cur.colT === "역") ? cur.colT : (cur.hp <= cur.ha ? "정" : "역");
@@ -1468,12 +1519,6 @@
       document.getElementById('fltTotoOnly').checked = Boolean(ctx.isTotoMode);
       if (withSameLeague && cur.l) document.getElementById('fltC').value = cur.l;
 
-      const targetDiff = (ctx.exactDiff !== null && ctx.exactDiff !== undefined && !isNaN(ctx.exactDiff)) ? ctx.exactDiff : ctx.diff;
-      if (targetDiff !== null && targetDiff !== undefined && !isNaN(targetDiff)) {
-        const dNum = parseFloat(targetDiff);
-        if (diffMode === 'range') document.getElementById('fltDiffRange').value = `${formatPlainDiff(dNum - 0.5, 1)}~${formatPlainDiff(dNum + 0.5, 1)}`;
-        else if (diffMode === 'exact') document.getElementById('fltDiff').value = formatPlainDiff(dNum, 1);
-      }
       switchMainTab('filter');
       executeAdvancedFilter();
     }
@@ -1572,20 +1617,15 @@
       const impliedProb = ((1 / favOdd) * 100).toFixed(1), diffNum = parseFloat(impliedProb) - favWinRateNum;
       const oppHnd = isHomeFav ? `원정 플핸 (${cur.ha}배)` : `홈 플핸 (${cur.hp}배)`;
 
-      const has3Way = (cur.h > 0 && cur.d > 0 && cur.a > 0), marginSum = has3Way ? ((1 / cur.h) + (1 / cur.d) + (1 / cur.a)) : 1;
-      const payoutPct = has3Way ? (100 / marginSum).toFixed(1) : "100.0";
-      const fairProbNum = has3Way ? (((1 / favOdd) / marginSum) * 100) : parseFloat(impliedProb);
-      const fairDiffNum = fairProbNum - favWinRateNum;
-      const pureDiff = favWinRateNum - fairProbNum;
+      const domesticFairProb = (((1 / favOdd) / 1.32) * 100);
+      const domesticPureDiff = favWinRateNum - domesticFairProb;
 
-      let trapSection = "";
-      if (diffNum >= 9.2 && fairDiffNum >= 3.0) {
-        trapSection = `🚨 [3. 북메이커 vs 실제 승률 정밀 비교 (함정 경고!)]\n  ■ 배당 환급률 : ${payoutPct}% (수수료 마진 ${(marginSum * 100 - 100).toFixed(1)}% 포함)\n  ■ 겉보기 요구 승률 : ${impliedProb}% (수수료 포함 단순 역수: 1/${favOdd})\n  ------------------------------------------\n  ★ [오즈의 진짜 속마음 vs 실제 빅데이터]\n  • 오즈의 순수 추정 승률 : ${fairProbNum.toFixed(1)}% (수수료 뺀 진짜 확률)\n  • 실제 빅데이터 통계 승률 : ${favWinRateNum.toFixed(1)}% (과거 ${matchCount}경기 실전 결과)\n  • 순수 괴리율 : ${formatSignedDiff(pureDiff, 1)}%p (실제 승률이 ${Math.abs(pureDiff).toFixed(1)}%p 펑크남!)\n  👉 [위험] 수수료를 빼고 봐도 정배팀이 과대평가된 진짜 함정입니다! [${oppHnd}] 방어가 유리합니다.`;
-      } else if (diffNum <= -3.0 || pureDiff >= 3.0) {
-        trapSection = `💎 [3. 북메이커 vs 실제 승률 정밀 비교 (가치 배당!)]\n  ■ 배당 환급률 : ${payoutPct}% (수수료 마진 ${(marginSum * 100 - 100).toFixed(1)}% 포함)\n  ■ 겉보기 요구 승률 : ${impliedProb}% (수수료 포함 단순 역수: 1/${favOdd})\n  ------------------------------------------\n  ★ [오즈의 진짜 속마음 vs 실제 빅데이터]\n  • 오즈의 순수 추정 승률 : ${fairProbNum.toFixed(1)}% (수수료 뺀 진짜 확률)\n  • 실제 빅데이터 통계 승률 : ${favWinRateNum.toFixed(1)}% (과거 ${matchCount}경기 실전 결과)\n  • 순수 괴리율 : ${formatSignedDiff(pureDiff, 1)}%p (실제 승률이 ${pureDiff.toFixed(1)}%p 더 높음!)\n  👉 [가치 우수] 오즈가 책정한 확률보다 실제 승률이 더 잘 나오는 알짜 가치 구간입니다.`;
-      } else {
-        trapSection = `⚖️ [3. 북메이커 vs 실제 승률 정밀 비교 (적정 배당)]\n  ■ 배당 환급률 : ${payoutPct}% (수수료 마진 ${(marginSum * 100 - 100).toFixed(1)}% 포함)\n  ■ 겉보기 요구 승률 : ${impliedProb}% (수수료 포함 단순 역수: 1/${favOdd})\n  ------------------------------------------\n  ★ [오즈의 진짜 속마음 vs 실제 빅데이터]\n  • 오즈의 순수 추정 승률 : ${fairProbNum.toFixed(1)}% (수수료 뺀 진짜 확률)\n  • 실제 빅데이터 통계 승률 : ${favWinRateNum.toFixed(1)}% (과거 ${matchCount}경기 실전 결과)\n  • 순수 괴리율 : ${formatSignedDiff(pureDiff, 1)}%p (오차 3% 이내 칼같은 정가 배당)\n  👉 오즈가 수수료를 제외한 실질 확률을 거의 정확하게 책정한 정가 배당입니다.`;
-      }
+      let trapSection = `🚨 [3. 국내 프로토 배당 vs 실제 승률 & 순수 추정 배당]\n` +
+        `  ■ 겉보기 배당: [홈] ${cur.h} | [무] ${cur.d} | [원정] ${cur.a}\n` +
+        `  ■ 마진 제거 순수 추정 배당(Fair Odds): [홈] ${cur.fairH.toFixed(2)} | [무] ${cur.fairD.toFixed(2)} | [원정] ${cur.fairA.toFixed(2)}\n` +
+        `  ------------------------------------------\n` +
+        `  • 실제 빅데이터 승률 : ${favWinRateNum.toFixed(1)}% (과거 ${matchCount}경기 결과)\n` +
+        `  • 순수 가치 괴리율 : ${formatSignedDiff(domesticPureDiff, 1)}%p`;
 
       const top3Entries = Object.entries(scoreFreq).sort((a, b) => b[1] - a[1]).slice(0, 3);
       const top3Total = top3Entries.reduce((acc, [, cnt]) => acc + cnt, 0);
@@ -1595,7 +1635,7 @@
 
       let scoreSection = "";
       if (scoreMatchCount > 0) {
-        scoreSection = `\n------------------------------------------\n⚽ [5. 스코어 & 득실 데이터 (매칭 ${scoreMatchCount}건)]\n  - 평균 스코어 : 홈 ${avgHG}골 vs 원정 ${avgAG}골 (합계 ${(parseFloat(avgHG)+parseFloat(avgAG)).toFixed(2)}골)\n  - 최다 출현 스코어 : ${sortedScores.join(", ") || "집계 없음"}`;
+        scoreSection = `\n------------------------------------------\n⚽ [4. 스코어 & 득실 데이터 (매칭 ${scoreMatchCount}건)]\n  - 평균 스코어 : 홈 ${avgHG}골 vs 원정 ${avgAG}골 (합계 ${(parseFloat(avgHG)+parseFloat(avgAG)).toFixed(2)}골)\n  - 최다 출현 스코어 : ${sortedScores.join(", ") || "집계 없음"}`;
       }
 
       const cutoffRow = (source === 'filter' || source === 'briefing' || source === 'totoPast') && cur.row > 0 ? cur.row : Infinity;
@@ -1603,7 +1643,7 @@
       let teamFormSection = "";
       if (teamForm) {
         const warnLine = teamForm.formRiskWarning ? `\n  ${teamForm.formRiskWarning}` : '';
-        teamFormSection = `\n------------------------------------------\n🏟️ [4. 팀별 최근 전적 팩트 체크]\n  - 홈 [${cur.hT}] 최근 5전 : ${teamForm.hRecent5.text} (홈: ${teamForm.hHome5.text})\n  - 원정 [${cur.aT}] 최근 5전 : ${teamForm.aRecent5.text} (원정: ${teamForm.aAway5.text})\n  - 맞대결(${teamForm.h2hTotal}전) : ${teamForm.h2hW}승 ${teamForm.h2hD}무 ${teamForm.h2hL}패${warnLine}`;
+        teamFormSection = `\n------------------------------------------\n🏟️ [5. 팀별 최근 전적 팩트 체크]\n  - 홈 [${cur.hT}] 최근 5전 : ${teamForm.hRecent5.text} (안방 홈 5전: ${teamForm.hHome5.text})\n  - 원정 [${cur.aT}] 최근 5전 : ${teamForm.aRecent5.text} (원정 5전: ${teamForm.aAway5.text})\n  - 맞대결(${teamForm.h2hTotal}전) : ${teamForm.h2hW}승 ${teamForm.h2hD}무 ${teamForm.h2hL}패${warnLine}`;
       }
 
       const genRec = parseFloat(rW) >= parseFloat(rX) ? `[${pickW_Name} (${pickW_Odd}배)] 우세 (${rW}%)` : `[${pickX_Name} (${pickX_Odd}배)] 우세 (${rX}%)`;
@@ -1637,7 +1677,7 @@ ${trapSection}${teamFormSection}${scoreSection}`;
 
       createDraggableWindow(cur, reportText, {
         rW, rX, rY, rZ, rateHomeWinNum, rateDrawNum, rateAwayWinNum, rateHdWinNum, rateHdDrawNum, rateHdLossNum,
-        pickW_Res, pickX_Res, pickY_Res, pickZ_Res, diffNum, exactDiffRaw: diffNum, fairDiffNum,
+        pickW_Res, pickX_Res, pickY_Res, pickZ_Res, diffNum, exactDiffRaw: diffNum, fairDiffNum: 0,
         isHomeFav, oppHnd, isTotoMode, matchCount, teamForm
       });
     }
@@ -1662,9 +1702,9 @@ ${trapSection}${teamFormSection}${scoreSection}`;
       const favOpt = stats.isHomeFav ? "H" : "A", favMaOpt = stats.isHomeFav ? "HP" : "HA", dogPlOpt = stats.isHomeFav ? "HA" : "HP";
       const notes = [], reasonKeys = [];
 
-      if (stats.diffNum >= 9.2) {
+      if (stats.diffNum >= 12.0) {
         opts[favOpt].score -= 12; opts[favMaOpt].score -= 12; opts[dogPlOpt].score += 8;
-        notes.push(`오즈 과대평가(+${stats.diffNum.toFixed(1)}%) 함정 회피`);
+        notes.push(`토토 고마진 과대평가 함정 회피`);
         reasonKeys.push("과대평가함정");
       } else if (stats.diffNum <= -3.0) {
         opts[favOpt].score += 8; opts[favMaOpt].score += 4;
